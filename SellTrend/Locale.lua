@@ -99,6 +99,8 @@ local EN = {
     "Total: %d = %d gray + %d other + %d watched + %d ignored + %d loading",
   ["/sl bags - lista föremålen i väskorna och vilken kategori de räknas i"] =
     "/sl bags - list the items in your bags and which category they count in",
+  ["Ungefärlig tid: när brevet hämtades (du var inte inloggad när det hände)."] =
+    "Approximate time: when the mail was collected (you were not online when it happened).",
   ["Logg i chatten"] = "Log in chat",
   ["Meddelanden i chatten: "] = "Chat messages: ",
   ["/sl chat - växla meddelanden i chatten"] = "/sl chat - toggle chat messages",

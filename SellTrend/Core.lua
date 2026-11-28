@@ -14,11 +14,11 @@ ns.AH_CUT           = 0.05   -- AH tar 5 %
 ns.ESTIMATE_SAMPLES = 5      -- uppskattat pris = median av de N senaste försäljningarna
 
 local MAIL_LIFETIME = 30 * 86400  -- AH-brev ligger kvar 30 dagar
-local BUCKET        = 120         -- sekunder, används för att känna igen samma brev igen
 
 local defaults = {
   sales    = {},   -- [itemName] = { {t=, unit=, count=, gross=, net=}, ... }
-  seen     = {},   -- [nyckel] = antal redan registrerade brev med den nyckeln
+  -- inbox   [nyckel] = antal brev med den nyckeln som redan är registrerade (skapas vid första skanning)
+  notices  = { sold = {}, exp = {} },  -- [itemName] = { tid, ... } från chattnotiser, väntar på sitt brev
   watch    = {},   -- [itemID] = true
   ignore   = {},   -- [itemID] = true, räknas inte i väskvärdet (mana, kniv, utbytesgear...)
   ids      = {},   -- [itemName] = itemID (när det går att få fram)
@@ -185,28 +185,74 @@ end
 ---------------------------------------------------------------------------
 -- Brevlådan: läs fakturor för sålda auktioner
 ---------------------------------------------------------------------------
-local function PruneSeen(now)
-  for key in pairs(ns.db.seen) do
-    local b = tonumber(key:match("|(%-?%d+)$"))
-    if not b or b * BUCKET < now - 35 * 86400 then ns.db.seen[key] = nil end
+-- Spelets textmall ("Auction expired: %s") -> Lua-mönster som fångar namnet (fungerar på alla språk)
+local function MakePattern(fmt)
+  if type(fmt) ~= "string" then return false end
+  local p = fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1")
+  p = p:gsub("%%s", "(.+)")
+  return "^" .. p .. "$"
+end
+
+local patterns = {}
+local function Match(which, s)
+  if type(s) ~= "string" then return nil end
+  if patterns[which] == nil then
+    if which == "expMail" then patterns[which] = MakePattern(AUCTION_EXPIRED_MAIL_SUBJECT)
+    elseif which == "soldMail" then patterns[which] = MakePattern(AUCTION_SOLD_MAIL_SUBJECT)
+    elseif which == "soldMsg" then
+      patterns[which] = MakePattern(ERR_AUCTION_SOLD_S or "A buyer has been found for your auction of %s.")
+    elseif which == "expMsg" then
+      patterns[which] = MakePattern(ERR_AUCTION_EXPIRED_S or "Your auction of %s has expired.")
+    end
+  end
+  local n = patterns[which] and s:match(patterns[which])
+  return n and (n:match("%[(.-)%]") or n)   -- en länk i texten -> bara namnet
+end
+
+local function ExpiredName(subject) return Match("expMail", subject) end
+
+---------------------------------------------------------------------------
+-- Försäljningstid
+-- WoW Forever anger brevens livslängd i hela dagar, så tiden kan inte räknas ut
+-- från brevet. Är du inloggad när något säljs kommer en chattnotis med exakt tid;
+-- den sparas och kopplas till brevet när det dyker upp. Annars blir tiden när
+-- brevet först sågs, markerad som ungefärlig.
+---------------------------------------------------------------------------
+function ns.OnSystemMessage(msg)
+  if not ns.db then return end
+  local kind, name = "sold", Match("soldMsg", msg)
+  if not name then kind, name = "exp", Match("expMsg", msg) end
+  if not name then return end
+  local list = ns.db.notices[kind][name] or {}
+  ns.db.notices[kind][name] = list
+  list[#list + 1] = time()
+end
+
+local function TakeNotice(kind, name)
+  local list = ns.db.notices[kind][name]
+  if not list or #list == 0 then return nil end
+  local t = table.remove(list, 1)            -- äldsta notisen hör till äldsta brevet
+  if #list == 0 then ns.db.notices[kind][name] = nil end
+  return t
+end
+
+local function PruneNotices(now)
+  for _, byName in pairs(ns.db.notices) do
+    for name, list in pairs(byName) do
+      while list[1] and list[1] < now - 35 * 86400 do table.remove(list, 1) end
+      if #list == 0 then byName[name] = nil end
+    end
   end
 end
 
--- "Auction expired: %s" -> Lua-mönster som fångar föremålsnamnet (fungerar på alla språk)
-local expiredPattern
-local function ExpiredName(subject)
-  if not subject then return nil end
-  if expiredPattern == nil then
-    local fmt = AUCTION_EXPIRED_MAIL_SUBJECT
-    if fmt then
-      local p = fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1")
-      p = p:gsub("%%s", "(.+)")
-      expiredPattern = "^" .. p .. "$"
-    else
-      expiredPattern = false
-    end
+-- returnerar tid, ungefärlig?
+local function EventTime(kind, name, daysLeft, now)
+  local t = TakeNotice(kind, name)
+  if t then return t, false end
+  if daysLeft and daysLeft % 1 ~= 0 then     -- klienter som ger bråkdelar av dagar
+    return math.floor(now - (MAIL_LIFETIME - daysLeft * 86400)), false
   end
-  return expiredPattern and subject:match(expiredPattern)
+  return now, true
 end
 
 -- Sparas när du lägger upp en auktion (se AH.lua)
@@ -234,36 +280,34 @@ function ns.SellThrough(name)
   return s / (s + e) * 100, s, e
 end
 
-local function GroupKey(groups, base, sentAt)
-  local b = math.floor(sentAt / BUCKET + 0.5)
-  for _, d in ipairs({ 0, -1, 1 }) do
-    local k = base .. (b + d)
-    if ns.db.seen[k] or groups[k] then return k end
-  end
-  return base .. b
-end
-
+-- Brev känns igen på föremål + belopp + antal (utan tid, den går inte att lita på).
+-- db.inbox[nyckel] = hur många sådana brev som redan är registrerade och ligger kvar.
+-- Fler brev än så = nya. Färre = du har tagit ut några, räknaren följer med ner.
 function ns.ScanInbox()
   local db = ns.db
   if not db then return 0 end
   local now = time()
-  local groups = {}
+  local present, complete = {}, true
 
   for i = 1, GetInboxNumItems() do
     local _, _, _, subject, _, _, daysLeft = GetInboxHeaderInfo(i)
-    local sentAt = now - (MAIL_LIFETIME - (daysLeft or 30) * 86400)
+    if not subject then complete = false end
     local invoiceType, itemName, _, bid, _, _, consignment, _, _, _, count = GetInboxInvoiceInfo(i)
 
     if invoiceType == "seller" and itemName and bid and bid > 0 then
       count = (count and count > 0) and count or 1
-      local key = GroupKey(groups, itemName .. "|" .. bid .. "|" .. count .. "|", sentAt)
-      local g = groups[key]
+      local key = itemName .. "|" .. bid .. "|" .. count
+      local g = present[key]
       if not g then
         local cut = (consignment and consignment > 0) and consignment or math.floor(bid * ns.AH_CUT)
-        g = { n = 0, kind = "sale", name = itemName, gross = bid, net = bid - cut, count = count, t = sentAt }
-        groups[key] = g
+        g = { n = 0, kind = "sale", name = itemName, gross = bid, net = bid - cut, count = count, days = {} }
+        present[key] = g
       end
       g.n = g.n + 1
+      g.days[#g.days + 1] = daysLeft or 0
+
+    elseif Match("soldMail", subject) then
+      complete = false   -- försäljningsbrev vars faktura inte har laddats än
 
     elseif ExpiredName(subject) then
       -- föremålet ligger kvar i brevet tills du tar ut det; tomma brev försvinner av sig själva
@@ -271,27 +315,52 @@ function ns.ScanInbox()
       if iname then
         if iid then db.ids[iname] = iid end
         icount = (icount and icount > 0) and icount or 1
-        local key = GroupKey(groups, "EXP|" .. iname .. "|" .. icount .. "|", sentAt)
-        local g = groups[key]
+        local key = "EXP|" .. iname .. "|" .. icount
+        local g = present[key]
         if not g then
-          g = { n = 0, kind = "exp", name = iname, count = icount, t = sentAt }
-          groups[key] = g
+          g = { n = 0, kind = "exp", name = iname, count = icount, days = {} }
+          present[key] = g
         end
         g.n = g.n + 1
+        g.days[#g.days + 1] = daysLeft or 0
+      elseif subject then
+        complete = false
+      end
+    end
+  end
+
+  -- Första gången med det här sättet: brev som redan registrerades förut räknas inte igen
+  if not db.inbox then
+    db.inbox = {}
+    for key, g in pairs(present) do
+      local known = 0
+      for old, n in pairs(db.seen or {}) do
+        if old:sub(1, #key + 1) == key .. "|" then known = known + n end
+      end
+      db.inbox[key] = math.min(known, g.n)
+    end
+    db.seen = nil
+    -- allt som loggats innan dess fick tiden då brevet hämtades
+    for _, tbl in ipairs({ db.sales, db.expired }) do
+      for _, list in pairs(tbl) do
+        for _, x in ipairs(list) do x.approx = true end
       end
     end
   end
 
   local sold, expired = 0, 0
-  for key, g in pairs(groups) do
-    local known = db.seen[key] or 0
+  for key, g in pairs(present) do
+    local known = db.inbox[key] or 0
     if g.n > known then
       local new = g.n - known
+      table.sort(g.days, function(a, b) return a > b end)   -- nyaste breven har flest dagar kvar
       if g.kind == "sale" then
         local list = db.sales[g.name] or {}
         db.sales[g.name] = list
-        for _ = 1, new do
-          list[#list + 1] = { t = g.t, unit = g.gross / g.count, count = g.count, gross = g.gross, net = g.net }
+        for j = 1, new do
+          local t, approx = EventTime("sold", g.name, g.days[j], now)
+          list[#list + 1] = { t = t, approx = approx or nil, unit = g.gross / g.count,
+                              count = g.count, gross = g.gross, net = g.net }
         end
         table.sort(list, function(a, b) return a.t < b.t end)
         sold = sold + new
@@ -304,14 +373,23 @@ function ns.ScanInbox()
       else
         local list = db.expired[g.name] or {}
         db.expired[g.name] = list
-        local unit = PostedPriceBefore(g.name, g.t)
-        for _ = 1, new do
-          list[#list + 1] = { t = g.t, count = g.count, unit = unit }
+        for j = 1, new do
+          local t, approx = EventTime("exp", g.name, g.days[j], now)
+          list[#list + 1] = { t = t, approx = approx or nil, count = g.count, unit = PostedPriceBefore(g.name, t) }
         end
         table.sort(list, function(a, b) return a.t < b.t end)
         expired = expired + new
       end
-      db.seen[key] = g.n
+      db.inbox[key] = g.n
+    end
+  end
+
+  -- Följ med ner när brev tas ut, men bara om hela brevlådan är inläst
+  -- (annars kan ett brev som inte laddats färdigt räknas som nytt nästa gång)
+  if complete then
+    for key, n in pairs(db.inbox) do
+      local p = present[key] and present[key].n or 0
+      if p < n then db.inbox[key] = (p > 0) and p or nil end
     end
   end
 
@@ -324,7 +402,7 @@ function ns.ScanInbox()
     ns.Info("|cffff5050" .. string.format(expired == 1 and L["%d utgången auktion registrerad."]
       or L["%d utgångna auktioner registrerade."], expired) .. "|r")
   end
-  if sold + expired > 0 then PruneSeen(now) end
+  PruneNotices(now)
   return sold + expired
 end
 
@@ -658,7 +736,10 @@ ev:SetScript("OnEvent", function(self, event, arg1)
     self:RegisterEvent("MERCHANT_SHOW")
     self:RegisterEvent("MERCHANT_CLOSED")
     self:RegisterEvent("PLAYER_MONEY")
+    self:RegisterEvent("CHAT_MSG_SYSTEM")   -- "A buyer has been found..." = exakt försäljningstid
     self:UnregisterEvent("ADDON_LOADED")
+  elseif event == "CHAT_MSG_SYSTEM" then
+    pcall(ns.OnSystemMessage, arg1)
   elseif event == "PLAYER_LOGIN" then
     pcall(SetupBagHooks)
   elseif event == "MERCHANT_SHOW" then

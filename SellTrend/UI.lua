@@ -209,7 +209,10 @@ local MAX_POINTS = 50
 local function DotOnEnter(self)
   local s = self.sale
   GameTooltip:SetOwner(self, "ANCHOR_TOP")
-  GameTooltip:SetText(date("%Y-%m-%d %H:%M", s.t))
+  GameTooltip:SetText((s.approx and "~ " or "") .. date("%Y-%m-%d %H:%M", s.t))
+  if s.approx then
+    GameTooltip:AddLine(L["Ungefärlig tid: när brevet hämtades (du var inte inloggad när det hände)."], 0.6, 0.6, 0.6, true)
+  end
   if s.sold then
     GameTooltip:AddLine("|cff40ff40" .. L["Såld"] .. "|r")
     GameTooltip:AddDoubleLine(L["Pris/st"], Money(s.unit), 1, 1, 1, 1, 1, 1)
@@ -263,9 +266,9 @@ local function DrawGraph(name)
 
   -- sålda (gula, sammanbundna) och utgångna (röda) i tidsordning
   local evs = {}
-  for _, x in ipairs(s) do evs[#evs + 1] = { t = x.t, unit = x.unit, count = x.count, net = x.net, sold = true } end
+  for _, x in ipairs(s) do evs[#evs + 1] = { t = x.t, approx = x.approx, unit = x.unit, count = x.count, net = x.net, sold = true } end
   for _, x in ipairs(e) do
-    if x.unit then evs[#evs + 1] = { t = x.t, unit = x.unit, count = x.count, sold = false } end
+    if x.unit then evs[#evs + 1] = { t = x.t, approx = x.approx, unit = x.unit, count = x.count, sold = false } end
   end
   if #evs == 0 then
     g.title:SetText(#e > 0 and string.format(L["%s - %d utgångna, listpris okänt"], name, #e)

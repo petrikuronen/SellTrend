@@ -1,6 +1,27 @@
 SellTrend - ändringar / changelog
 =================================
 
+0.9.7
+-----
+SV:
+- Rätt tid på försäljningar: säljs något medan du är inloggad sparas tiden från
+  chattnotisen "A buyer has been found..." och används när brevet kommer.
+  Samma sak för utgångna auktioner.
+- Sålt eller utgånget medan du var utloggad får tiden då brevet hämtades och
+  visas med "~" i grafen (ungefärlig tid). Gäller även allt som loggats tidigare.
+- Nytt sätt att känna igen brev som redan är registrerade. Det gamla kunde räkna
+  samma brev två gånger om det låg kvar och brevlådan öppnades igen senare.
+
+EN:
+- Correct sale times: if something sells while you are online, the time from the
+  chat notice "A buyer has been found..." is saved and used when the mail arrives.
+  Same for expired auctions.
+- Sold or expired while you were offline gets the time the mail was collected and
+  is shown with "~" in the graph (approximate). This also applies to everything
+  logged before.
+- New way of recognising mail that is already registered. The old one could count
+  the same mail twice if it was left in the mailbox and opened again later.
+
 0.9.6
 -----
 SV:
