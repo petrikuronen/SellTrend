@@ -1,5 +1,5 @@
 -- SellTrend - språk. Svenska är grundspråket (nycklarna nedan), engelska översätts här.
--- Byt med /sl lang en|sv eller knappen uppe till höger i fönstret.
+-- Byt med /selltrend lang en|sv eller knappen uppe till höger i fönstret.
 
 local ADDON, ns = ...
 
@@ -17,9 +17,9 @@ local EN = {
   ["version %s laddad"] = "version %s loaded",
   [" (med AH-analys)"] = " (with AH analysis)",
   ["(AH-analys saknas - starta om spelet)"] = "(AH analysis missing - restart the game)",
-  [". /sl öppnar."] = ". /sl opens it.",
+  [". /selltrend öppnar."] = ". /selltrend opens it.",
   ["Klicka för att öppna/stänga"] = "Click to open/close",
-  ["Använd: /sl add [shift-klicka föremål]"] = "Usage: /sl add [shift-click item]",
+  ["Använd: /selltrend add [shift-klicka föremål]"] = "Usage: /selltrend add [shift-click item]",
   ["Slutade bevaka "] = "Stopped watching ",
   ["Auto-bevakning av sålda föremål: "] = "Auto-watch sold items: ",
   ["PÅ"] = "ON",
@@ -28,11 +28,11 @@ local EN = {
   ["nej"] = "no",
   ["Diagnostik"] = "Diagnostics",
   ["AH-analys laddad: "] = "AH analysis loaded: ",
-  ["/sl - öppna/stäng fönstret"] = "/sl - open/close the window",
-  ["/sl add [föremål] - bevaka, /sl del [föremål] - sluta bevaka"] = "/sl add [item] - watch, /sl del [item] - stop watching",
-  ["/sl auto - växla auto-bevakning av sålda föremål"] = "/sl auto - toggle auto-watch of sold items",
-  ["/sl reset - nollställ räknaren för sålt"] = "/sl reset - reset the sold counter",
-  ["/sl lang en|sv - byt språk"] = "/sl lang en|sv - change language",
+  ["/selltrend - öppna/stäng fönstret"] = "/selltrend - open/close the window",
+  ["/selltrend add [föremål] - bevaka, /selltrend del [föremål] - sluta bevaka"] = "/selltrend add [item] - watch, /selltrend del [item] - stop watching",
+  ["/selltrend auto - växla auto-bevakning av sålda föremål"] = "/selltrend auto - toggle auto-watch of sold items",
+  ["/selltrend reset - nollställ räknaren för sålt"] = "/selltrend reset - reset the sold counter",
+  ["/selltrend lang en|sv - byt språk"] = "/selltrend lang en|sv - change language",
 
   -- Core: tooltips
   ["Senast såld (st)"] = "Last sold (each)",
@@ -97,13 +97,14 @@ local EN = {
   ["Föremål i väskorna (antal = st, inte stackar):"] = "Items in your bags (count = items, not stacks):",
   ["Summa: %d st = %d grå + %d övriga + %d bevakade + %d ignorerade + %d laddas"] =
     "Total: %d = %d gray + %d other + %d watched + %d ignored + %d loading",
-  ["/sl bags - lista föremålen i väskorna och vilken kategori de räknas i"] =
-    "/sl bags - list the items in your bags and which category they count in",
+  ["/selltrend bags - lista föremålen i väskorna och vilken kategori de räknas i"] =
+    "/selltrend bags - list the items in your bags and which category they count in",
   ["Ungefärlig tid: när brevet hämtades (du var inte inloggad när det hände)."] =
     "Approximate time: when the mail was collected (you were not online when it happened).",
+  ["/sl fungerar som genväg till /selltrend."] = "/sl works as a shortcut for /selltrend.",
   ["Logg i chatten"] = "Log in chat",
   ["Meddelanden i chatten: "] = "Chat messages: ",
-  ["/sl chat - växla meddelanden i chatten"] = "/sl chat - toggle chat messages",
+  ["/selltrend chat - växla meddelanden i chatten"] = "/selltrend chat - toggle chat messages",
   ["Ignorerar "] = "Ignoring ",
   ["Slutade ignorera "] = "Stopped ignoring ",
   ["Ignorerade föremål"] = "Ignored items",
@@ -115,9 +116,9 @@ local EN = {
     "No ignored items.\nHold Ctrl and drop something in the slot,\nor Ctrl+Alt-click an item.",
   ["Ignoreras i väskvärdet (SellTrend)"] = "Ignored in bag value (SellTrend)",
   ["%d st ignorerade räknas inte."] = "%d ignored not counted.",
-  ["Använd: /sl ignore [shift-klicka föremål]"] = "Usage: /sl ignore [shift-click item]",
-  ["/sl ignore [föremål] - räkna inte i väskvärdet, /sl unignore [föremål] - räkna igen"] =
-    "/sl ignore [item] - exclude from bag value, /sl unignore [item] - include again",
+  ["Använd: /selltrend ignore [shift-klicka föremål]"] = "Usage: /selltrend ignore [shift-click item]",
+  ["/selltrend ignore [föremål] - räkna inte i väskvärdet, /selltrend unignore [föremål] - räkna igen"] =
+    "/selltrend ignore [item] - exclude from bag value, /selltrend unignore [item] - include again",
   ["Bevaka sålda föremål automatiskt"] = "Watch sold items automatically",
   ["Värde"] = "Value",
   ["Värde i väskorna"] = "Bag value",

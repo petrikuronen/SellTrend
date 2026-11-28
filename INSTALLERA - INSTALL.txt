@@ -6,16 +6,17 @@ SVENSKA
 VIKTIGT INNAN DU INSTALLERAR
 - SellTrend fungerar bara i WoW Forever (inte retail eller Classic).
 - Standardspråket är svenska. Byt till engelska med knappen SV / EN uppe till
-  höger i SellTrend-fönstret, eller skriv /sl lang en.
+  höger i SellTrend-fönstret, eller skriv /selltrend lang en.
 
-1. Ladda ner den senaste zip-filen, t.ex. SellTrend-0.9.7.zip.
+1. Ladda ner den senaste zip-filen, t.ex. SellTrend-0.9.8.zip.
 2. Packa upp den i:
      World of Warcraft\_forever_\Interface\AddOns\
    Det ska bli  AddOns\SellTrend\SellTrend.toc
    (inte AddOns\SellTrend\SellTrend\SellTrend.toc - då syns det inte i spelet).
 3. Starta spelet. Kryssa i "Load out of date AddOns" om det behövs.
-4. Skriv /sl eller klicka på SellTrend i addon-menyn vid minikartan.
-5. Engelska: /sl lang en    Svenska: /sl lang sv
+4. Skriv /selltrend eller klicka på SellTrend i addon-menyn vid minikartan.
+   /sl fungerar som genväg om inget annat addon redan använder det.
+5. Engelska: /selltrend lang en    Svenska: /selltrend lang sv
 
 Uppdatera: ta bort den gamla mappen AddOns\SellTrend och packa upp den nya zip-filen.
 Din sparade data (försäljningar, bevakningar) ligger kvar.
@@ -28,16 +29,17 @@ ENGLISH
 IMPORTANT BEFORE YOU INSTALL
 - SellTrend works in WoW Forever only (not retail or Classic).
 - The default language is SWEDISH. Switch to English with the SV / EN button in
-  the top right of the SellTrend window, or type /sl lang en.
+  the top right of the SellTrend window, or type /selltrend lang en.
 
-1. Download the latest zip file, e.g. SellTrend-0.9.7.zip.
+1. Download the latest zip file, e.g. SellTrend-0.9.8.zip.
 2. Unzip it into:
      World of Warcraft\_forever_\Interface\AddOns\
    You should end up with  AddOns\SellTrend\SellTrend.toc
    (not AddOns\SellTrend\SellTrend\SellTrend.toc - then it won't show up in game).
 3. Start the game. Tick "Load out of date AddOns" if needed.
-4. Type /sl or click SellTrend in the addon menu by the minimap.
-5. English: /sl lang en    Swedish: /sl lang sv
+4. Type /selltrend or click SellTrend in the addon menu by the minimap.
+   /sl works as a shortcut unless another addon already uses it.
+5. English: /selltrend lang en    Swedish: /selltrend lang sv
 
 Updating: delete the old AddOns\SellTrend folder and unzip the new file.
 Your saved data (sales, watchlist) is kept.

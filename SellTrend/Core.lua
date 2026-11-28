@@ -491,7 +491,7 @@ function ns.BagValue()
   return v
 end
 
--- /sl bags: lista varje föremål i väskorna med kategori, antal och värde
+-- /selltrend bags: lista varje föremål i väskorna med kategori, antal och värde
 function ns.PrintBags()
   local bag = ns.ScanBags()
   local names = { junk = L["Grå"], vendor = L["Övriga"], ah = L["Bevakad"], ignored = L["Ignorerad"], pending = L["Laddas"] }
@@ -726,7 +726,7 @@ ev:SetScript("OnEvent", function(self, event, arg1)
     local ver = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)(ADDON, "Version") or "?"
     ns.Info(string.format(L["version %s laddad"], ver) ..
       (ns.AHLoaded and L[" (med AH-analys)"] or (" |cffff5050" .. L["(AH-analys saknas - starta om spelet)"] .. "|r")) ..
-      L[". /sl öppnar."])
+      L[". /selltrend öppnar."])
     self:RegisterEvent("MAIL_SHOW")
     self:RegisterEvent("MAIL_INBOX_UPDATE")
     self:RegisterEvent("AUCTION_HOUSE_SHOW")
@@ -742,6 +742,7 @@ ev:SetScript("OnEvent", function(self, event, arg1)
     pcall(ns.OnSystemMessage, arg1)
   elseif event == "PLAYER_LOGIN" then
     pcall(SetupBagHooks)
+    pcall(ns.RegisterShortSlash)
   elseif event == "MERCHANT_SHOW" then
     merchantOpen, lastMoney = true, GetMoney()
   elseif event == "MERCHANT_CLOSED" then
@@ -782,18 +783,31 @@ end
 ---------------------------------------------------------------------------
 -- Slash-kommandon
 ---------------------------------------------------------------------------
-SLASH_SELLTREND1 = "/sl"
-SLASH_SELLTREND2 = "/selltrend"
+SLASH_SELLTREND1 = "/selltrend"
+
+-- /sl som genväg, men bara om inget annat addon redan har det.
+-- Körs vid PLAYER_LOGIN när alla addons har laddats.
+function ns.RegisterShortSlash()
+  for k, v in pairs(_G) do
+    if type(k) == "string" and type(v) == "string" and k:find("^SLASH_")
+       and not k:find("^SLASH_SELLTREND") and v:lower() == "/sl" then
+      return false
+    end
+  end
+  SLASH_SELLTREND2 = "/sl"
+  if hash_SlashCmdList then hash_SlashCmdList["/SL"] = nil end -- låt WoW läsa in kommandona igen
+  return true
+end
 SlashCmdList.SELLTREND = function(msg)
   local cmd, rest = (msg or ""):match("^(%S*)%s*(.-)$")
   cmd = (cmd or ""):lower()
   local id = tonumber(rest and rest:match("item:(%d+)") or rest)
   if cmd == "add" or cmd == "bevaka" then
-    if id then ns.Watch(id) else ns.Print(L["Använd: /sl add [shift-klicka föremål]"]) end
+    if id then ns.Watch(id) else ns.Print(L["Använd: /selltrend add [shift-klicka föremål]"]) end
   elseif cmd == "del" or cmd == "ta" then
     if id then ns.Unwatch(id); ns.Print(L["Slutade bevaka "] .. rest) end
   elseif cmd == "ignore" or cmd == "ignorera" then
-    if id then ns.Ignore(id) else ns.Print(L["Använd: /sl ignore [shift-klicka föremål]"]) end
+    if id then ns.Ignore(id) else ns.Print(L["Använd: /selltrend ignore [shift-klicka föremål]"]) end
   elseif cmd == "unignore" or cmd == "avignorera" then
     if id then ns.Unignore(id) end
   elseif cmd == "reset" or cmd == "nollställ" then
@@ -822,14 +836,15 @@ SlashCmdList.SELLTREND = function(msg)
     print("  TooltipDataProcessor: " .. has(TooltipDataProcessor) .. "   C_Item.GetItemInfo: " .. has(C_Item and C_Item.GetItemInfo) .. "   GetItemInfoInstant: " .. has(GetItemInfoInstant))
     print("  " .. L["AH-analys laddad: "] .. has(ns.AHLoaded) .. "   unpack: " .. has(unpack) .. "   debugstack: " .. has(debugstack))
   elseif cmd == "help" or cmd == "hjälp" then
-    ns.Print(L["/sl - öppna/stäng fönstret"])
-    ns.Print(L["/sl add [föremål] - bevaka, /sl del [föremål] - sluta bevaka"])
-    ns.Print(L["/sl auto - växla auto-bevakning av sålda föremål"])
-    ns.Print(L["/sl ignore [föremål] - räkna inte i väskvärdet, /sl unignore [föremål] - räkna igen"])
-    ns.Print(L["/sl reset - nollställ räknaren för sålt"])
-    ns.Print(L["/sl chat - växla meddelanden i chatten"])
-    ns.Print(L["/sl bags - lista föremålen i väskorna och vilken kategori de räknas i"])
-    ns.Print(L["/sl lang en|sv - byt språk"])
+    ns.Print(L["/selltrend - öppna/stäng fönstret"])
+    ns.Print(L["/selltrend add [föremål] - bevaka, /selltrend del [föremål] - sluta bevaka"])
+    ns.Print(L["/selltrend auto - växla auto-bevakning av sålda föremål"])
+    ns.Print(L["/selltrend ignore [föremål] - räkna inte i väskvärdet, /selltrend unignore [föremål] - räkna igen"])
+    ns.Print(L["/selltrend reset - nollställ räknaren för sålt"])
+    ns.Print(L["/selltrend chat - växla meddelanden i chatten"])
+    ns.Print(L["/selltrend bags - lista föremålen i väskorna och vilken kategori de räknas i"])
+    ns.Print(L["/selltrend lang en|sv - byt språk"])
+    if SLASH_SELLTREND2 == "/sl" then ns.Print(L["/sl fungerar som genväg till /selltrend."]) end
   else
     ns.ToggleUI()
   end

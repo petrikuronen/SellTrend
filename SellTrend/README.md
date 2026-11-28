@@ -1,10 +1,10 @@
 # SellTrend
 
 > **Endast WoW Forever.** Standardspråket är **svenska**. Byt till engelska med knappen
-> **SV / EN** uppe till höger i fönstret, eller `/sl lang en`.
+> **SV / EN** uppe till höger i fönstret, eller `/selltrend lang en`.
 >
 > **WoW Forever only.** The default language is **Swedish**. Switch to English with the
-> **SV / EN** button in the top right of the window, or type `/sl lang en`.
+> **SV / EN** button in the top right of the window, or type `/selltrend lang en`.
 
 WoW-addon som loggar dina AH-försäljningar och visar:
 
@@ -21,22 +21,23 @@ WoW-addon som loggar dina AH-försäljningar och visar:
    `World of Warcraft\_forever_\Interface\AddOns\`
    (det ska bli `AddOns\SellTrend\SellTrend.toc`).
 2. Starta spelet. Kryssa i "Load out of date AddOns" om det behövs.
-3. Skriv `/sl` eller klicka på SellTrend i addon-menyn vid minikartan.
+3. Skriv `/selltrend` eller klicka på SellTrend i addon-menyn vid minikartan.
 
 ## Användning
 
 | Kommando / åtgärd | Funktion |
 |---|---|
-| `/sl` | Öppna/stäng fönstret (finns även i addon-menyn vid minikartan och som knapp vid AH/brevlådan) |
+| `/selltrend` | Öppna/stäng fönstret (finns även i addon-menyn vid minikartan och som knapp vid AH/brevlådan) |
+| `/sl` | Genväg till `/selltrend`, om inget annat addon redan använder `/sl` |
 | Alt-klick på föremål | Bevaka föremålet (i AH, väskan eller en chattlänk) medan SellTrend-fönstret är öppet |
-| `/sl add [föremål]` | Bevaka (shift-klicka föremålet in i chatten) |
-| `/sl del [föremål]` | Sluta bevaka |
-| `/sl auto` | Växla auto-bevakning av sålda föremål |
-| `/sl reset` | Nollställ räknaren för sålt |
+| `/selltrend add [föremål]` | Bevaka (shift-klicka föremålet in i chatten) |
+| `/selltrend del [föremål]` | Sluta bevaka |
+| `/selltrend auto` | Växla auto-bevakning av sålda föremål |
+| `/selltrend reset` | Nollställ räknaren för sålt |
 | Ctrl+Alt-klick, eller Ctrl + dra in i rutan | Ignorera föremålet i väskvärdet (mana, skinning-kniv, utbytesgear...) |
-| `/sl ignore [föremål]` / `/sl unignore [föremål]` | Ignorera / räkna igen |
+| `/selltrend ignore [föremål]` / `/selltrend unignore [föremål]` | Ignorera / räkna igen |
 | Knappen *Ignorerade (N)* | Visa ignorerade föremål i listan; högerklick tar bort |
-| `/sl lang en` / `/sl lang sv` | Byt språk till engelska/svenska (även knappen uppe till höger i fönstret) |
+| `/selltrend lang en` / `/selltrend lang sv` | Byt språk till engelska/svenska (även knappen uppe till höger i fönstret) |
 | Klick på rad | Visa trendgraf |
 | Shift-klick på historikrad | Lägg till i bevakning |
 | Högerklick på bevakad rad | Sluta bevaka |
@@ -45,7 +46,7 @@ WoW-addon som loggar dina AH-försäljningar och visar:
 ## Intäkter och värde i väskorna
 
 - **Sålt idag / sedan nollställning**: AH-försäljningar (efter avgift) och allt du säljer till handlare.
-  Visas längst ner i fönstret. Knappen *Nollställ* eller `/sl reset` startar om räknaren; "idag" nollas av sig själv vid midnatt.
+  Visas längst ner i fönstret. Knappen *Nollställ* eller `/selltrend reset` startar om räknaren; "idag" nollas av sig själv vid midnatt.
 - **Tooltip på ryggsäcken och pengarna** i väskan: gråa föremål, övriga föremål till handlarpris,
   bevakade föremål till uppskattat AH-pris, totalt värde, och vad du sålt idag.
 - Handlarförsäljning räknas som pengar som ökar medan en handlare är öppen. Köper du tillbaka något räknas det inte bort.
