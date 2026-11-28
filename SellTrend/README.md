@@ -82,3 +82,7 @@ Försäljningar från innan addonet installerades kommer bara med om breven
 fortfarande ligger kvar i brevlådan (de ligger i 30 dagar).
 
 Data sparas i `WTF\Account\<konto>\SavedVariables\SellTrend.lua`.
+
+## Licens / License
+
+MIT, se filen `LICENSE`. / MIT, see the `LICENSE` file.
