@@ -1,0 +1,174 @@
+-- SellTrend - språk. Svenska är grundspråket (nycklarna nedan), engelska översätts här.
+-- Byt med /sl lang en|sv eller knappen uppe till höger i fönstret.
+
+local ADDON, ns = ...
+
+local EN = {
+  -- Core: chatt
+  ["Räknaren är nollställd."] = "Counter reset.",
+  ["Bevakar "] = "Watching ",
+  ["Såld: %s%dx %s, fick %s"] = "Sold: %s%dx %s, received %s",
+  ["%d ny försäljning registrerad."] = "%d new sale recorded.",
+  ["%d nya försäljningar registrerade."] = "%d new sales recorded.",
+  ["Sålt idag: "] = "Sold today: ",
+  ["  |  sedan nollställning: "] = "  |  since reset: ",
+  ["%d utgången auktion registrerad."] = "%d expired auction recorded.",
+  ["%d utgångna auktioner registrerade."] = "%d expired auctions recorded.",
+  ["version %s laddad"] = "version %s loaded",
+  [" (med AH-analys)"] = " (with AH analysis)",
+  ["(AH-analys saknas - starta om spelet)"] = "(AH analysis missing - restart the game)",
+  [". /sl öppnar."] = ". /sl opens it.",
+  ["Klicka för att öppna/stänga"] = "Click to open/close",
+  ["Använd: /sl add [shift-klicka föremål]"] = "Usage: /sl add [shift-click item]",
+  ["Slutade bevaka "] = "Stopped watching ",
+  ["Auto-bevakning av sålda föremål: "] = "Auto-watch sold items: ",
+  ["PÅ"] = "ON",
+  ["AV"] = "OFF",
+  ["ja"] = "yes",
+  ["nej"] = "no",
+  ["Diagnostik"] = "Diagnostics",
+  ["AH-analys laddad: "] = "AH analysis loaded: ",
+  ["/sl - öppna/stäng fönstret"] = "/sl - open/close the window",
+  ["/sl add [föremål] - bevaka, /sl del [föremål] - sluta bevaka"] = "/sl add [item] - watch, /sl del [item] - stop watching",
+  ["/sl auto - växla auto-bevakning av sålda föremål"] = "/sl auto - toggle auto-watch of sold items",
+  ["/sl reset - nollställ räknaren för sålt"] = "/sl reset - reset the sold counter",
+  ["/sl lang en|sv - byt språk"] = "/sl lang en|sv - change language",
+
+  -- Core: tooltips
+  ["Senast såld (st)"] = "Last sold (each)",
+  ["Uppskattat pris (st)"] = "Estimated price (each)",
+  ["Sålda / utgångna"] = "Sold / expired",
+  ["%d / |cffff5050%d|r  (%d%% sålda)"] = "%d / |cffff5050%d|r  (%d%% sold)",
+  ["Senast utgången, listad för (st)"] = "Last expired, listed at (each)",
+  ["AH troligt (st), "] = "AH likely (each), ",
+  ["SellTrend - värde i väskorna"] = "SellTrend - bag value",
+  ["Gråa föremål (%d st)"] = "Gray items (%d)",
+  ["Övriga, handlarpris (%d st)"] = "Other, vendor price (%d)",
+  ["Bevakade, uppskattat AH (%d st)"] = "Watched, estimated AH (%d)",
+  ["Totalt"] = "Total",
+  ["Sålt idag (AH + handlare)"] = "Sold today (AH + vendor)",
+  ["Sålt sedan "] = "Sold since ",
+  ["Laddar föremålsdata... håll musen här igen."] = "Loading item data... hover again.",
+  ["Pengar"] = "Money",
+  ["Ryggsäck"] = "Backpack",
+
+  -- UI
+  ["Klick: visa trend  ·  Shift-klick: bevaka  ·  Ctrl-högerklick: radera historik"] =
+    "Click: show trend  ·  Shift-click: watch  ·  Ctrl-right-click: delete history",
+  ["Klick: visa trend  ·  Högerklick: sluta bevaka"] = "Click: show trend  ·  Right-click: stop watching",
+  ["Hittar inte föremålet - dra in det i rutan istället."] = "Item not found - drag it into the slot instead.",
+  ["Fel:"] = "Error:",
+  ["Fel vid uppdatering:"] = "Error while updating:",
+  ["Fel när fönstret byggdes:"] = "Error while building the window:",
+  ["Såld"] = "Sold",
+  ["Pris/st"] = "Price/each",
+  ["Utgången - såldes inte"] = "Expired - did not sell",
+  ["Listad för/st"] = "Listed at/each",
+  ["Antal"] = "Count",
+  ["Fick (efter avgift)"] = "Received (after cut)",
+  ["Klicka på ett föremål för att se pristrenden"] = "Click an item to see its price trend",
+  ["%s - %d utgångna, listpris okänt"] = "%s - %d expired, list price unknown",
+  ["%s - ingen försäljning loggad än"] = "%s - no sales logged yet",
+  ["%s  |cffaaaaaa(%d sålda, |cffff5050%d utgångna|cffaaaaaa)|r  %s"] = "%s  |cffaaaaaa(%d sold, |cffff5050%d expired|cffaaaaaa)|r  %s",
+  ["försäljningar & värde"] = "sales & value",
+  ["Försäljningshistorik"] = "Sales history",
+  ["Föremål"] = "Item",
+  ["Uppskattat/st"] = "Estimate/ea",
+  ["Senast/st"] = "Last/ea",
+  ["Trend"] = "Trend",
+  ["Bevakade föremål"] = "Watched items",
+  ["Dra hit ett föremål"] = "Drop an item here",
+  ["Föremålet läggs till i bevakningen och värderas efter dina tidigare försäljningar."] =
+    "The item is added to your watchlist and valued from your past sales.",
+  ["Dra hit ett föremål eller Alt-klicka det i AH/väskan.\nHåll även Ctrl för att ignorera det i väskvärdet."] =
+    "Drop an item here or Alt-click it in the AH/bags.\nAlso hold Ctrl to ignore it in the bag value.",
+  ["Håll Ctrl när du släpper för att ignorera föremålet i väskvärdet istället."] =
+    "Hold Ctrl when dropping to ignore the item in the bag value instead.",
+  ["Dra hit ett föremål eller Alt-klicka det i AH/väskan\nför att ignorera det i väskvärdet."] =
+    "Drop an item here or Alt-click it in the AH/bags\nto ignore it in the bag value.",
+  ["Föremålet ignoreras i väskvärdet."] = "The item is ignored in the bag value.",
+  ["Ignorerade (%d st)"] = "Ignored (%d)",
+  ["räknas inte"] = "not counted",
+  ["Grå"] = "Gray",
+  ["Övriga"] = "Other",
+  ["Bevakad"] = "Watched",
+  ["Ignorerad"] = "Ignored",
+  ["Laddas"] = "Loading",
+  ["Föremål i väskorna (antal = st, inte stackar):"] = "Items in your bags (count = items, not stacks):",
+  ["Summa: %d st = %d grå + %d övriga + %d bevakade + %d ignorerade + %d laddas"] =
+    "Total: %d = %d gray + %d other + %d watched + %d ignored + %d loading",
+  ["/sl bags - lista föremålen i väskorna och vilken kategori de räknas i"] =
+    "/sl bags - list the items in your bags and which category they count in",
+  ["Logg i chatten"] = "Log in chat",
+  ["Meddelanden i chatten: "] = "Chat messages: ",
+  ["/sl chat - växla meddelanden i chatten"] = "/sl chat - toggle chat messages",
+  ["Ignorerar "] = "Ignoring ",
+  ["Slutade ignorera "] = "Stopped ignoring ",
+  ["Ignorerade föremål"] = "Ignored items",
+  ["Ignorerade (%d)"] = "Ignored (%d)",
+  ["Visa bevakade"] = "Show watched",
+  ["Handlare/st"] = "Vendor/ea",
+  ["Högerklick: sluta ignorera"] = "Right-click: stop ignoring",
+  ["Inga ignorerade föremål.\nHåll Ctrl och dra in något i rutan,\neller Ctrl+Alt-klicka ett föremål."] =
+    "No ignored items.\nHold Ctrl and drop something in the slot,\nor Ctrl+Alt-click an item.",
+  ["Ignoreras i väskvärdet (SellTrend)"] = "Ignored in bag value (SellTrend)",
+  ["%d st ignorerade räknas inte."] = "%d ignored not counted.",
+  ["Använd: /sl ignore [shift-klicka föremål]"] = "Usage: /sl ignore [shift-click item]",
+  ["/sl ignore [föremål] - räkna inte i väskvärdet, /sl unignore [föremål] - räkna igen"] =
+    "/sl ignore [item] - exclude from bag value, /sl unignore [item] - include again",
+  ["Bevaka sålda föremål automatiskt"] = "Watch sold items automatically",
+  ["Värde"] = "Value",
+  ["Värde i väskorna"] = "Bag value",
+  ["Nollställ"] = "Reset",
+  ["Radera all försäljningshistorik för %s?"] = "Delete all sales history for %s?",
+  [" |cffff5050(%d utg.)|r"] = " |cffff5050(%d exp.)|r",
+  ["Inga försäljningar än.\nÖppna brevlådan när du har sålt något på AH."] =
+    "No sales yet.\nOpen your mailbox after selling something on the AH.",
+  ["Inga bevakade föremål.\nDra in något i rutan ovanför."] = "No watched items.\nDrag something into the slot above.",
+  ["|cff9d9d9dGråa föremål|r (%d st)"] = "|cff9d9d9dGray items|r (%d)",
+  ["|cff66ccffBevakade|r, uppskattat AH (%d st)"] = "|cff66ccffWatched|r, estimated AH (%d)",
+  ["AH-värde efter 5%% avgift = median av de %d senaste försäljningarna. * = AH-pris (ingen egen försäljning än). Bevakade utan prisdata räknas som handlarpris."] =
+    "AH value after 5%% cut = median of the last %d sales. * = AH price (no own sale yet). Watched items without price data count at vendor price.",
+  ["  (Laddar föremålsdata...)"] = "  (Loading item data...)",
+  ["Sålt sedan %s:  |cffffffffAH %s   Handlare %s|r   =  %s"] = "Sold since %s:  |cffffffffAH %s   Vendor %s|r   =  %s",
+  ["Sålt idag:  |cffffffffAH %s   Handlare %s|r   =  %s"] = "Sold today:  |cffffffffAH %s   Vendor %s|r   =  %s",
+  ["Byt språk"] = "Change language",
+
+  -- AH-panelen
+  ["SellTrend - AH-analys"] = "SellTrend - AH analysis",
+  ["Listat: %d st i %d auktioner%s"] = "Listed: %d in %d auctions%s",
+  [" |cffaaaaaa(+%d st dina)|r"] = " |cffaaaaaa(+%d yours)|r",
+  ["Lägst/st: "] = "Lowest/ea: ",
+  [" |cffaaaaaa(%d st under troligt)|r"] = " |cffaaaaaa(%d below likely)|r",
+  ["Troligt/st: "] = "Likely/ea: ",
+  ["Ditt senaste/st: "] = "Your last/ea: ",
+  ["Din median/st: "] = "Your median/ea: ",
+  ["Ingen egen försäljning loggad än"] = "No own sale logged yet",
+  ["Utgått %d ggr"] = "Expired %d times",
+  [" (%d%% sålda)"] = " (%d%% sold)",
+  [", senast listad för "] = ", last listed at ",
+  ["Senaste utgångna låg över troligt pris nu."] = "Last expired listing is above the likely price now.",
+  ["Har sett %d av %d auktioner - bläddra\ngenom sidorna för en säkrare analys."] =
+    "Seen %d of %d auctions - page through\nthe results for a better analysis.",
+  ["Alla auktioner är inte inladdade - scrolla ner\ni listan för en säkrare analys."] =
+    "Not all auctions are loaded - scroll down\nthe list for a better analysis.",
+  ["Procent = troligt AH-pris jämfört med ditt pris."] = "Percent = likely AH price compared with your price.",
+}
+
+function ns.Lang()
+  local l = ns.db and ns.db.settings and ns.db.settings.lang
+  return (l == "en") and "en" or "sv"
+end
+
+-- L["svensk text"] ger texten på valt språk (slås upp varje gång, så bytet syns direkt)
+ns.L = setmetatable({}, { __index = function(_, k)
+  if ns.Lang() == "en" then return EN[k] or k end
+  return k
+end })
+
+function ns.SetLang(l)
+  if not ns.db then return end
+  ns.db.settings.lang = (l == "en") and "en" or "sv"
+  ns.Print(ns.db.settings.lang == "en" and "Language: English" or "Språk: svenska")
+  if ns.ApplyLang then ns.ApplyLang() end
+end

@@ -1,0 +1,6 @@
+# Byggda zip-filer (finns i releases\ lokalt och i OneDrive)
+releases/*.zip
+
+# Windows
+Thumbs.db
+desktop.ini

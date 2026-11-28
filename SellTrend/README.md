@@ -1,0 +1,84 @@
+# SellTrend
+
+> **Endast WoW Forever.** Standardspråket är **svenska**. Byt till engelska med knappen
+> **SV / EN** uppe till höger i fönstret, eller `/sl lang en`.
+>
+> **WoW Forever only.** The default language is **Swedish**. Switch to English with the
+> **SV / EN** button in the top right of the window, or type `/sl lang en`.
+
+WoW-addon som loggar dina AH-försäljningar och visar:
+
+- **Försäljningshistorik** per föremål: uppskattat pris, senaste pris och trend i procent.
+- **Trendgraf** över pris/st för det valda föremålet. Håll musen över en punkt för att se datum och belopp.
+- **Gråa föremål** i väskorna: totalt handlarvärde.
+- **Bevakade föremål**: dra in föremål i rutan. De värderas efter dina tidigare försäljningar (median av de 5 senaste, efter 5 % AH-avgift).
+- **Summor**: gråa + bevakade = totalt.
+- **Tooltip**: alla föremål du har sålt visar senaste och uppskattat pris.
+
+## Installation
+
+1. Kopiera mappen `SellTrend` till
+   `World of Warcraft\_forever_\Interface\AddOns\`
+   (det ska bli `AddOns\SellTrend\SellTrend.toc`).
+2. Starta spelet. Kryssa i "Load out of date AddOns" om det behövs.
+3. Skriv `/sl` eller klicka på SellTrend i addon-menyn vid minikartan.
+
+## Användning
+
+| Kommando / åtgärd | Funktion |
+|---|---|
+| `/sl` | Öppna/stäng fönstret (finns även i addon-menyn vid minikartan och som knapp vid AH/brevlådan) |
+| Alt-klick på föremål | Bevaka föremålet (i AH, väskan eller en chattlänk) medan SellTrend-fönstret är öppet |
+| `/sl add [föremål]` | Bevaka (shift-klicka föremålet in i chatten) |
+| `/sl del [föremål]` | Sluta bevaka |
+| `/sl auto` | Växla auto-bevakning av sålda föremål |
+| `/sl reset` | Nollställ räknaren för sålt |
+| Ctrl+Alt-klick, eller Ctrl + dra in i rutan | Ignorera föremålet i väskvärdet (mana, skinning-kniv, utbytesgear...) |
+| `/sl ignore [föremål]` / `/sl unignore [föremål]` | Ignorera / räkna igen |
+| Knappen *Ignorerade (N)* | Visa ignorerade föremål i listan; högerklick tar bort |
+| `/sl lang en` / `/sl lang sv` | Byt språk till engelska/svenska (även knappen uppe till höger i fönstret) |
+| Klick på rad | Visa trendgraf |
+| Shift-klick på historikrad | Lägg till i bevakning |
+| Högerklick på bevakad rad | Sluta bevaka |
+| Ctrl-högerklick på historikrad | Radera föremålets historik |
+
+## Intäkter och värde i väskorna
+
+- **Sålt idag / sedan nollställning**: AH-försäljningar (efter avgift) och allt du säljer till handlare.
+  Visas längst ner i fönstret. Knappen *Nollställ* eller `/sl reset` startar om räknaren; "idag" nollas av sig själv vid midnatt.
+- **Tooltip på ryggsäcken och pengarna** i väskan: gråa föremål, övriga föremål till handlarpris,
+  bevakade föremål till uppskattat AH-pris, totalt värde, och vad du sålt idag.
+- Handlarförsäljning räknas som pengar som ökar medan en handlare är öppen. Köper du tillbaka något räknas det inte bort.
+
+## AH-analys
+
+Sök i auktionshuset och **klicka på föremålet** så att alla auktioner för det listas. Då visas en panel till höger om AH-fönstret med:
+
+- **Lägst/st**: billigaste buyout.
+- **Troligt/st**: priset där de billigaste 20 % av alla listade exemplar är passerade.
+  Det gör att några få billiga auktioner inte drar ned priset. Är färre än 5 st listade används lägsta priset.
+- **Ditt senaste / Din median**: dina egna försäljningar, plus hur mycket det troliga AH-priset skiljer sig från dem.
+
+Dina egna auktioner räknas inte som konkurrens. Finns det flera sidor med resultat
+blir analysen säkrare om du bläddrar igenom dem. Senaste AH-priset sparas och visas i tooltip.
+Bevakade föremål utan egen försäljning värderas med AH-priset (markerat med `*`).
+
+## Utgångna auktioner
+
+"Auction expired"-brev loggas också när du öppnar brevlådan. När du lägger upp en
+auktion sparar SellTrend ditt listpris, så att en utgången auktion vet vad den var listad för.
+
+- Historiken visar t.ex. `Linen Cloth (3 utg.)`.
+- Grafen visar sålda som gula punkter (sammanbundna) och utgångna som röda.
+- Tooltip och AH-panelen visar hur stor andel som såldes och vad den senaste utgångna låg på.
+
+Auktioner som lades upp innan den här versionen installerades saknar listpris.
+
+## Hur det fungerar
+
+Försäljningar läses från "Auction successful"-breven när du **öppnar brevlådan**.
+Brev som redan är registrerade räknas inte igen, även om du öppnar brevlådan flera gånger.
+Försäljningar från innan addonet installerades kommer bara med om breven
+fortfarande ligger kvar i brevlådan (de ligger i 30 dagar).
+
+Data sparas i `WTF\Account\<konto>\SavedVariables\SellTrend.lua`.

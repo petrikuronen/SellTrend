@@ -1,0 +1,45 @@
+﻿SellTrend - addon för WoW Forever
+=================================
+
+SVENSKA
+-------
+VIKTIGT INNAN DU INSTALLERAR
+- SellTrend fungerar bara i WoW Forever (inte retail eller Classic).
+- Standardspråket är svenska. Byt till engelska med knappen SV / EN uppe till
+  höger i SellTrend-fönstret, eller skriv /sl lang en.
+
+1. Ladda ner den senaste zip-filen, t.ex. SellTrend-0.9.6.zip.
+2. Packa upp den i:
+     World of Warcraft\_forever_\Interface\AddOns\
+   Det ska bli  AddOns\SellTrend\SellTrend.toc
+   (inte AddOns\SellTrend\SellTrend\SellTrend.toc - då syns det inte i spelet).
+3. Starta spelet. Kryssa i "Load out of date AddOns" om det behövs.
+4. Skriv /sl eller klicka på SellTrend i addon-menyn vid minikartan.
+5. Engelska: /sl lang en    Svenska: /sl lang sv
+
+Uppdatera: ta bort den gamla mappen AddOns\SellTrend och packa upp den nya zip-filen.
+Din sparade data (försäljningar, bevakningar) ligger kvar.
+
+Hittar du fel? Skicka en skärmdump på den röda feltexten, och säg vilket språk din WoW-klient har.
+
+
+ENGLISH
+-------
+IMPORTANT BEFORE YOU INSTALL
+- SellTrend works in WoW Forever only (not retail or Classic).
+- The default language is SWEDISH. Switch to English with the SV / EN button in
+  the top right of the SellTrend window, or type /sl lang en.
+
+1. Download the latest zip file, e.g. SellTrend-0.9.6.zip.
+2. Unzip it into:
+     World of Warcraft\_forever_\Interface\AddOns\
+   You should end up with  AddOns\SellTrend\SellTrend.toc
+   (not AddOns\SellTrend\SellTrend\SellTrend.toc - then it won't show up in game).
+3. Start the game. Tick "Load out of date AddOns" if needed.
+4. Type /sl or click SellTrend in the addon menu by the minimap.
+5. English: /sl lang en    Swedish: /sl lang sv
+
+Updating: delete the old AddOns\SellTrend folder and unzip the new file.
+Your saved data (sales, watchlist) is kept.
+
+Found a bug? Send a screenshot of the red error text and tell me which language your WoW client uses.

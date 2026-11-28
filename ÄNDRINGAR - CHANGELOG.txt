@@ -1,0 +1,98 @@
+SellTrend - ändringar / changelog
+=================================
+
+0.9.6
+-----
+SV:
+- Endast för WoW Forever. Stöd för andra WoW-versioner och det klassiska
+  auktionshuset är borttaget.
+- Installationsguiden och README säger tydligt att standardspråket är svenska
+  och hur man byter till engelska.
+
+EN:
+- WoW Forever only. Support for other WoW versions and the classic auction
+  house has been removed.
+- The install guide and README clearly state that the default language is
+  Swedish and how to switch to English.
+
+0.9.5
+-----
+SV:
+- Språkknappen visar nu aktivt språk ("SV / EN", det valda är ljust) i stället
+  för språket man byter till, som var lätt att läsa fel.
+
+EN:
+- The language button now shows the active language ("SV / EN", the active one
+  is bright) instead of the language you switch to, which was easy to misread.
+
+0.9.4
+-----
+SV:
+- Väskvärdet räknas om så att varje föremål hamnar i exakt en kategori:
+  ignorerad, grå, bevakad eller övriga. Föremål utan handlarvärde räknas nu
+  som övriga (0c) i stället för att inte räknas alls.
+- Nytt kommando /sl bags listar varje föremål med kategori, antal och värde.
+- Antal räknas i föremål, inte stackar.
+
+EN:
+- Bag value reworked so every item lands in exactly one category:
+  ignored, gray, watched or other. Items with no vendor value now count as
+  other (0c) instead of not being counted at all.
+- New command /sl bags lists every item with category, count and value.
+- Counts are items, not stacks.
+
+0.9.3
+-----
+SV:
+- Bock "Logg i chatten" i fönstret (eller /sl chat) stänger av meddelanden om
+  sålda och utgångna auktioner, bevakningar m.m. Fel och kommandosvar visas alltid.
+
+EN:
+- "Log in chat" checkbox in the window (or /sl chat) turns off messages about
+  sold and expired auctions, watching etc. Errors and command replies always show.
+
+0.9.2
+-----
+SV:
+- Tooltipen på ryggsäcken/pengarna visar antal ignorerade föremål på en egen rad
+  ("räknas inte"). Totalen räknar inte med dem.
+
+EN:
+- The backpack/money tooltip shows the number of ignored items on its own row
+  ("not counted"). The total excludes them.
+
+0.9.1
+-----
+SV:
+- När listan "Ignorerade" visas läggs föremål du drar in eller Alt-klickar till i
+  ignoreringslistan istället för bevakningen.
+- Sålda föremål som du ignorerar bevakas inte längre automatiskt.
+
+EN:
+- While the "Ignored" list is shown, items you drop in or Alt-click are added to the
+  ignore list instead of the watchlist.
+- Sold items you ignore are no longer auto-watched.
+
+0.9.0
+-----
+SV:
+- Första testversionen.
+- Loggar AH-försäljningar och utgångna auktioner från brevlådan, med pristrend och graf.
+- AH-analys: sök och klicka på ett föremål i AH, så visas lägsta och troligt pris
+  jämfört med dina egna försäljningar.
+- Värde i väskorna: gråa föremål, övriga till handlarpris, bevakade till uppskattat AH-pris.
+  Visas i fönstret och när du håller musen över ryggsäcken eller pengarna.
+- Sålt idag och sedan nollställning (AH + handlare).
+- Bevaka föremål: dra in i rutan eller Alt-klicka. Ignorera i väskvärdet: håll även Ctrl.
+- Svenska och engelska (/sl lang en|sv).
+
+EN:
+- First test version.
+- Logs auction sales and expired auctions from your mailbox, with price trend and graph.
+- AH analysis: search and click an item in the AH to see lowest and likely price
+  compared with your own sales.
+- Bag value: gray items, others at vendor price, watched items at estimated AH price.
+  Shown in the window and when hovering the backpack or your money.
+- Sold today and since last reset (AH + vendor).
+- Watch items: drop into the slot or Alt-click. Ignore in bag value: also hold Ctrl.
+- Swedish and English (/sl lang en|sv).

@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: |cff33ff99SellTrend|r
+## Notes: WoW Forever only. Logs your auction house sales, shows price trends and the value of gray and watched items in your bags. Default language Swedish: /sl lang en for English.
+## Notes-svSE: Endast WoW Forever. Loggar dina AH-försäljningar, visar pristrend och värdet av gråa och bevakade föremål i väskorna.
+## Version: 0.9.6
+## SavedVariables: SellTrendDB
+## IconTexture: Interface\Icons\INV_Misc_Coin_02
+## AddonCompartmentFunc: SellTrend_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: SellTrend_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: SellTrend_OnCompartmentLeave
+
+Locale.lua
+Core.lua
+UI.lua
+AHModern.lua
