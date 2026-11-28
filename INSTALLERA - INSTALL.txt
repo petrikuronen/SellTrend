@@ -8,7 +8,7 @@ VIKTIGT INNAN DU INSTALLERAR
 - Standardspråket är svenska. Byt till engelska med knappen SV / EN uppe till
   höger i SellTrend-fönstret, eller skriv /selltrend lang en.
 
-1. Ladda ner den senaste zip-filen, t.ex. SellTrend-0.9.8.zip.
+1. Ladda ner den senaste zip-filen, t.ex. SellTrend-0.9.9.zip.
 2. Packa upp den i:
      World of Warcraft\_forever_\Interface\AddOns\
    Det ska bli  AddOns\SellTrend\SellTrend.toc
@@ -31,7 +31,7 @@ IMPORTANT BEFORE YOU INSTALL
 - The default language is SWEDISH. Switch to English with the SV / EN button in
   the top right of the SellTrend window, or type /selltrend lang en.
 
-1. Download the latest zip file, e.g. SellTrend-0.9.8.zip.
+1. Download the latest zip file, e.g. SellTrend-0.9.9.zip.
 2. Unzip it into:
      World of Warcraft\_forever_\Interface\AddOns\
    You should end up with  AddOns\SellTrend\SellTrend.toc

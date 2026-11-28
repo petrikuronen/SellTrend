@@ -203,7 +203,8 @@ end
 ---------------------------------------------------------------------------
 -- Trendgraf
 ---------------------------------------------------------------------------
-local PADL, PADR, PADT, PADB = 12, 12, 26, 20
+local PADL, PADR, PADT, PADB = 12, 58, 30, 20   -- högermarginalen har plats för prisetiketterna
+local MIN_SPAN = 0.20   -- skalan visar minst ±10 % runt priset, så små ändringar ser små ut
 local MAX_POINTS = 50
 
 local function DotOnEnter(self)
@@ -279,11 +280,15 @@ local function DrawGraph(name)
 
   local n = #evs
   local first = math.max(1, n - MAX_POINTS + 1)
-  local lo, hi = math.huge, 0
+  local dataLo, dataHi = math.huge, 0
   for i = first, n do
-    lo = math.min(lo, evs[i].unit); hi = math.max(hi, evs[i].unit)
+    dataLo = math.min(dataLo, evs[i].unit); dataHi = math.max(dataHi, evs[i].unit)
   end
-  if hi - lo < 1 then hi = hi * 1.1 + 1; lo = lo * 0.9 end
+  -- Skalan: minst MIN_SPAN av mittpriset, plus 10 % luft över och under
+  local mid = (dataLo + dataHi) / 2
+  local span = math.max(dataHi - dataLo, mid * MIN_SPAN, 2)
+  local lo = math.max(0, mid - span / 2 - span * 0.1)
+  local hi = mid + span / 2 + span * 0.1
 
   local gw = g:GetWidth() - PADL - PADR
   local gh = g:GetHeight() - PADT - PADB
@@ -323,8 +328,13 @@ local function DrawGraph(name)
 
   g.title:SetText(string.format(L["%s  |cffaaaaaa(%d sålda, |cffff5050%d utgångna|cffaaaaaa)|r  %s"],
     name, #s, #e, TrendText(ns.TrendPct(name))))
-  g.maxL:SetText(Money(hi))
-  g.minL:SetText(Money(lo))
+  -- Etiketterna i högermarginalen, i höjd med högsta och lägsta priset
+  g.maxL:ClearAllPoints()
+  g.maxL:SetPoint("RIGHT", g, "BOTTOMRIGHT", -6, Y(dataHi))
+  g.maxL:SetText(Money(dataHi))
+  g.minL:ClearAllPoints()
+  g.minL:SetPoint("RIGHT", g, "BOTTOMRIGHT", -6, Y(dataLo))
+  g.minL:SetText((Y(dataHi) - Y(dataLo) >= 12) and Money(dataLo) or "")   -- dölj om de skulle krocka
   g.d1:SetText(date("%d/%m", evs[first].t))
   g.d2:SetText(date("%d/%m", evs[n].t))
 end
@@ -376,8 +386,8 @@ local function Build()
   gbg:SetAllPoints(); gbg:SetColorTexture(0, 0, 0, 0.35)
   g.lines, g.dots = {}, {}
   g.title = Text(g, "GameFontNormalSmall"); g.title:SetPoint("TOPLEFT", 8, -7); g.title:SetPoint("TOPRIGHT", -8, -7); g.title:SetJustifyH("LEFT")
-  g.maxL = Text(g, "GameFontDisableSmall"); g.maxL:SetPoint("TOPRIGHT", -8, -PADT + 4)
-  g.minL = Text(g, "GameFontDisableSmall"); g.minL:SetPoint("BOTTOMRIGHT", -8, PADB)
+  g.maxL = Text(g, "GameFontDisableSmall"); g.maxL:SetJustifyH("RIGHT")
+  g.minL = Text(g, "GameFontDisableSmall"); g.minL:SetJustifyH("RIGHT")
   g.d1   = Text(g, "GameFontDisableSmall"); g.d1:SetPoint("BOTTOMLEFT", 8, 4)
   g.d2   = Text(g, "GameFontDisableSmall"); g.d2:SetPoint("BOTTOMRIGHT", -8, 4)
   g.estLine = g:CreateLine(nil, "BORDER")

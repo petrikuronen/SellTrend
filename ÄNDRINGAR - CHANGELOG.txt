@@ -1,6 +1,20 @@
 SellTrend - ändringar / changelog
 =================================
 
+0.9.9
+-----
+SV:
+- Lugnare skala i grafen: den visar alltid minst ±10 % runt priset, så små
+  ändringar (några koppar) ser små ut i stället för som branta hopp.
+- Prisetiketterna sitter i en egen marginal till höger, i höjd med högsta och
+  lägsta priset, och hamnar inte längre ovanpå linjen.
+
+EN:
+- Calmer graph scale: it always shows at least ±10 % around the price, so small
+  changes (a few copper) look small instead of like steep jumps.
+- The price labels sit in their own margin on the right, level with the highest
+  and lowest price, and no longer cover the line.
+
 0.9.8
 -----
 SV:
