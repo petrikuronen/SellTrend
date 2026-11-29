@@ -52,6 +52,8 @@ The same breakdown is shown in the SellTrend window. `/selltrend bags` lists eve
 ### Sold today and since reset
 The bottom of the window shows what you have earned **today** and **since your last reset**, split into AH and vendor. Press **Reset** before a farming session to see what it was worth.
 
+AH earnings are the sale price minus the AH cut. The **deposit** you paid when posting comes back in the same mail, but it is not counted as earnings, since it was your own money. That is why WoW's "You gained" message can be higher than SellTrend's total. The chat line for each sale shows the deposit separately, for example `received 21s 71c (+1s 20c deposit back)`.
+
 ### Tooltips
 Items you have sold show your last price, estimated price, sold/expired count and the latest AH likely price in their tooltip.
 
@@ -74,6 +76,7 @@ Items you have sold show your last price, estimated price, sold/expired count an
 ## Good to know
 - Sales are read from your mail, so they are logged when you **open the mailbox**. Sales from before you installed SellTrend are only picked up if the mail is still there.
 - Vendor sales are counted as money gained while a vendor window is open. Buybacks are not subtracted.
+- Returned deposits are not counted as earnings, and deposits lost on expired auctions are not subtracted.
 - Items without any sales or AH search are valued at vendor price until SellTrend has a price for them.
 - The AH analysis is more accurate if all auctions for the item are loaded. Scroll down the list if the panel says not all are loaded.
 

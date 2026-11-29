@@ -1,6 +1,20 @@
 SellTrend - ändringar / changelog
 =================================
 
+0.9.10 (första publika beta)
+-----
+SV:
+- Chattraden för varje försäljning visar depositionen som kommer tillbaka i brevet,
+  t.ex. "fick 21s 71c (+1s 20c deposition tillbaka)". Den räknas inte som förtjänst,
+  därför kan WoW:s "You gained" vara högre än summan i SellTrend.
+- README och beskrivningen förklarar depositionen.
+
+EN (first public beta):
+- The chat line for each sale shows the deposit that comes back in the mail,
+  e.g. "received 21s 71c (+1s 20c deposit back)". It is not counted as earnings,
+  which is why WoW's "You gained" can be higher than SellTrend's total.
+- The README and description explain the deposit.
+
 0.9.9
 -----
 SV:

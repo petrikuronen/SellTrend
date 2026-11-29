@@ -46,6 +46,9 @@ WoW-addon som loggar dina AH-försäljningar och visar:
 ## Intäkter och värde i väskorna
 
 - **Sålt idag / sedan nollställning**: AH-försäljningar (efter avgift) och allt du säljer till handlare.
+  **Depositionen** du betalade när du lade upp auktionen kommer tillbaka i samma brev, men räknas inte
+  som förtjänst eftersom det var dina egna pengar. Därför kan WoW:s "You gained" vara högre än SellTrends summa.
+  Chattraden för varje försäljning visar depositionen separat, t.ex. `fick 21s 71c (+1s 20c deposition tillbaka)`.
   Visas längst ner i fönstret. Knappen *Nollställ* eller `/selltrend reset` startar om räknaren; "idag" nollas av sig själv vid midnatt.
 - **Tooltip på ryggsäcken och pengarna** i väskan: gråa föremål, övriga föremål till handlarpris,
   bevakade föremål till uppskattat AH-pris, totalt värde, och vad du sålt idag.

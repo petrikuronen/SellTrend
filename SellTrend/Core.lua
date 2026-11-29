@@ -292,7 +292,7 @@ function ns.ScanInbox()
   for i = 1, GetInboxNumItems() do
     local _, _, _, subject, _, _, daysLeft = GetInboxHeaderInfo(i)
     if not subject then complete = false end
-    local invoiceType, itemName, _, bid, _, _, consignment, _, _, _, count = GetInboxInvoiceInfo(i)
+    local invoiceType, itemName, _, bid, _, deposit, consignment, _, _, _, count = GetInboxInvoiceInfo(i)
 
     if invoiceType == "seller" and itemName and bid and bid > 0 then
       count = (count and count > 0) and count or 1
@@ -300,7 +300,9 @@ function ns.ScanInbox()
       local g = present[key]
       if not g then
         local cut = (consignment and consignment > 0) and consignment or math.floor(bid * ns.AH_CUT)
-        g = { n = 0, kind = "sale", name = itemName, gross = bid, net = bid - cut, count = count, days = {} }
+        -- deposit = din egen deposition som kommer tillbaka i brevet; räknas inte som förtjänst
+        g = { n = 0, kind = "sale", name = itemName, gross = bid, net = bid - cut, count = count, days = {},
+              deposit = (deposit and deposit > 0) and deposit or 0 }
         present[key] = g
       end
       g.n = g.n + 1
@@ -365,7 +367,8 @@ function ns.ScanInbox()
         table.sort(list, function(a, b) return a.t < b.t end)
         sold = sold + new
         ns.AddEarning("ah", g.net * new)
-        ns.Info(string.format(L["Såld: %s%dx %s, fick %s"], new > 1 and (new .. " x ") or "", g.count, g.name, ns.Coins(g.net)))
+        ns.Info(string.format(L["Såld: %s%dx %s, fick %s"], new > 1 and (new .. " x ") or "", g.count, g.name, ns.Coins(g.net)) ..
+          (g.deposit > 0 and string.format(L[" (+%s deposition tillbaka)"], ns.Coins(g.deposit)) or ""))
         if db.settings.autoWatch then
           local id = ns.ItemIDFromName(g.name)
           if id and not db.ignore[id] then db.watch[id] = true end

@@ -102,6 +102,7 @@ local EN = {
   ["Ungefärlig tid: när brevet hämtades (du var inte inloggad när det hände)."] =
     "Approximate time: when the mail was collected (you were not online when it happened).",
   ["/sl fungerar som genväg till /selltrend."] = "/sl works as a shortcut for /selltrend.",
+  [" (+%s deposition tillbaka)"] = " (+%s deposit back)",
   ["Logg i chatten"] = "Log in chat",
   ["Meddelanden i chatten: "] = "Chat messages: ",
   ["/selltrend chat - växla meddelanden i chatten"] = "/selltrend chat - toggle chat messages",
