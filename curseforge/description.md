@@ -43,6 +43,7 @@ AH earnings are the sale price minus the AH cut. The **deposit** you paid when p
 ### Several characters
 - Each sale remembers which character sold it. The history and the "sold today / since reset" counters show the character you are logged in on. Estimated prices and trends use the sales of all your characters.
 - New characters are added automatically when you log in. Use the **Characters** button to check which ones to add up. Their combined totals are shown on their own row in the bag tooltip.
+- The checkboxes are **per character** and none are checked by default. Your main can add up an alt without the alt adding up your main.
 - Only characters on the **same realm and faction** are added up, since money cannot be moved between them.
 
 ### Tooltips

@@ -64,6 +64,8 @@ WoW-addon som loggar dina AH-försäljningar och visar:
   visar den karaktär du är inloggad på. Uppskattat pris och trend bygger på alla dina karaktärers försäljningar.
 - Nya karaktärer läggs till automatiskt när du loggar in. Under knappen **Karaktärer** bockar du i vilka som
   ska räknas ihop. De ihopslagna summorna visas på en egen rad i väskans tooltip.
+- Bockarna är **per karaktär** och inga är valda från början. Din main kan räkna med en alt utan att alten
+  räknar med din main.
 - Bara karaktärer på **samma realm och faction** räknas ihop, eftersom pengar inte kan flyttas mellan dem.
 - Försäljningar från innan den här funktionen fanns saknar karaktär. Kör `/selltrend claim` på den karaktär som
   sålde dem, så kopplas de (och de gamla räknarna) dit.

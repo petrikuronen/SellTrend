@@ -1,6 +1,16 @@
 SellTrend - ändringar / changelog
 =================================
 
+0.9.12
+-----
+SV:
+- Bockarna under "Karaktärer" är nu per karaktär och inga är valda från början.
+  Din main kan räkna med en alt utan att alten räknar med din main.
+
+EN:
+- The checkboxes under "Characters" are now per character and none are checked
+  by default. Your main can add up an alt without the alt adding up your main.
+
 0.9.11
 -----
 SV:

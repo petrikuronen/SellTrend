@@ -26,7 +26,8 @@ local defaults = {
   posted   = {},   -- [itemName] = { {t=, unit=, count=}, ... } dina senaste upplägg
   ah       = {},   -- [itemName] = { t=, min=, likely=, qty=, auctions= } senaste AH-sökningen
   settings = { autoWatch = true, lang = "sv", chat = true },
-  chars     = {},  -- ["Namn-Realm"] = { name=, realm=, faction=, include=true, seen= }
+  chars     = {},  -- ["Namn-Realm"] = { name=, realm=, faction=, seen=, merge = { ["Annan-Realm"] = true } }
+                   -- merge = vilka andra karaktärer DEN HÄR karaktären räknar ihop med (egna val per karaktär)
   charStats = {},  -- ["Namn-Realm"] = { resetAt=, ah=, vendor=, day=, dayAh=, dayVendor= }
   -- stats (gammal, gemensam för alla karaktärer) finns kvar tills /selltrend claim flyttar den
 }
@@ -87,9 +88,11 @@ function ns.RegisterChar()
   ns.charKey = key
   local c = ns.db.chars[key]
   if not c then
-    c = { name = UnitName("player"), realm = GetRealmName and GetRealmName() or "?", include = true }
+    c = { name = UnitName("player"), realm = GetRealmName and GetRealmName() or "?" }
     ns.db.chars[key] = c
   end
+  c.merge = c.merge or {}   -- inga andra karaktärer valda från början
+  c.include = nil           -- gammal gemensam bock (0.9.11), ersatt av merge
   c.faction = (UnitFactionGroup and UnitFactionGroup("player")) or c.faction
   c.seen = time()
   local n = ns.CountUnclaimed()
@@ -146,15 +149,15 @@ function ns.Stats(key)
   return RollDay(s)
 end
 
--- Summa för bockade karaktärer i samma realm/faction som den inloggade
+-- Summa för de karaktärer som den inloggade karaktären har bockat i (samma realm/faction)
 function ns.GroupTotals()
   local cur = ns.CharKey()
   local me = cur and ns.db.chars[cur]
   if not me then return 0 end
-  local gid = ns.GroupId(me)
+  local gid, sel = ns.GroupId(me), me.merge or {}
   local n, day, since = 0, 0, 0
   for key, c in pairs(ns.db.chars) do
-    if ns.GroupId(c) == gid and (key == cur or c.include) then
+    if ns.GroupId(c) == gid and (key == cur or sel[key]) then
       local s = ns.Stats(key)
       n, day, since = n + 1, day + s.dayAh + s.dayVendor, since + s.ah + s.vendor
     end

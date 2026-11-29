@@ -116,8 +116,8 @@ local EN = {
   ["  Sålt sedan nollställning"] = "  Sold since reset",
   ["Karaktärer"] = "Characters",
   ["(du)"] = "(you)",
-  ["Bockade karaktärer på samma realm och faction som du spelar räknas ihop i väskans tooltip. Pengar kan inte flyttas till andra realms eller den andra factionen, så de räknas aldrig ihop."] =
-    "Checked characters on the same realm and faction as the one you play are added up in the bag tooltip. Money cannot be moved to other realms or the other faction, so those are never added up.",
+  ["Bockarna gäller bara den karaktär du är inloggad på. Bockade karaktärer på samma realm och faction räknas ihop i väskans tooltip. Pengar kan inte flyttas till andra realms eller den andra factionen, så de räknas aldrig ihop."] =
+    "The checkboxes only apply to the character you are logged in on. Checked characters on the same realm and faction are added up in the bag tooltip. Money cannot be moved to other realms or the other faction, so those are never added up.",
   ["Logg i chatten"] = "Log in chat",
   ["Meddelanden i chatten: "] = "Chat messages: ",
   ["/selltrend chat - växla meddelanden i chatten"] = "/selltrend chat - toggle chat messages",

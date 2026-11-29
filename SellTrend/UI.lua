@@ -407,8 +407,11 @@ local function RefreshCharPanel()
         b.label = Text(p, "GameFontHighlightSmall")
         b.label:SetPoint("LEFT", b, "RIGHT", 2, 0)
         b:SetScript("OnClick", function(self)
-          local c = ns.db.chars[self.key]
-          if c then c.include = self:GetChecked() and true or false end
+          local me = ns.db.chars[ns.CharKey() or ""]
+          if me then
+            me.merge = me.merge or {}
+            me.merge[self.key] = self:GetChecked() and true or nil   -- gäller bara den inloggade karaktären
+          end
           ns.RequestRefresh()
         end)
         p.boxes[bi] = b
@@ -416,7 +419,7 @@ local function RefreshCharPanel()
       local isMe = e.key == cur
       b.key = e.key
       b:ClearAllPoints(); b:SetPoint("TOPLEFT", 16, y)
-      b:SetChecked(isMe or e.c.include)
+      b:SetChecked(isMe or (me and me.merge and me.merge[e.key]) or false)
       if isMe then b:Disable() else b:Enable() end      -- du själv räknas alltid
       b.label:SetText((e.c.name or e.key) .. (isMe and (" |cff808080" .. L["(du)"] .. "|r") or ""))
       if active then b.label:SetTextColor(1, 1, 1) else b.label:SetTextColor(0.5, 0.5, 0.5) end
@@ -428,7 +431,7 @@ local function RefreshCharPanel()
 
   p.note:ClearAllPoints()
   p.note:SetPoint("TOPLEFT", 12, y - 2)
-  p.note:SetText(L["Bockade karaktärer på samma realm och faction som du spelar räknas ihop i väskans tooltip. Pengar kan inte flyttas till andra realms eller den andra factionen, så de räknas aldrig ihop."])
+  p.note:SetText(L["Bockarna gäller bara den karaktär du är inloggad på. Bockade karaktärer på samma realm och faction räknas ihop i väskans tooltip. Pengar kan inte flyttas till andra realms eller den andra factionen, så de räknas aldrig ihop."])
   p:SetHeight(-y + p.note:GetStringHeight() + 18)
 end
 
