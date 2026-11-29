@@ -10,7 +10,7 @@ VIKTIGT INNAN DU INSTALLERAR
 - Standardspråket är svenska. Byt till engelska med knappen SV / EN uppe till
   höger i SellTrend-fönstret, eller skriv /selltrend lang en.
 
-Enklast: installera via CurseForge-appen (välj Beta som release-typ för SellTrend),
+Enklast: installera via CurseForge-appen (sök på SellTrend under World of Warcraft Forever),
 eller ladda ner zip-filen under Files på CurseForge-sidan ovan och följ stegen nedan.
 
 1. Ladda ner den senaste zip-filen, t.ex. SellTrend-0.9.11.zip.
@@ -36,7 +36,7 @@ IMPORTANT BEFORE YOU INSTALL
 - The default language is SWEDISH. Switch to English with the SV / EN button in
   the top right of the SellTrend window, or type /selltrend lang en.
 
-Easiest: install with the CurseForge app (choose Beta as release type for SellTrend),
+Easiest: install with the CurseForge app (search for SellTrend under World of Warcraft Forever),
 or download the zip under Files on the CurseForge page above and follow the steps below.
 
 1. Download the latest zip file, e.g. SellTrend-0.9.11.zip.
