@@ -2,11 +2,11 @@
 
 CurseForge: https://www.curseforge.com/wow/addons/selltrend
 
-> **Endast WoW Forever.** Standardspråket är **svenska**. Byt till engelska med knappen
-> **SV / EN** uppe till höger i fönstret, eller `/selltrend lang en`.
+> **Endast WoW Forever.** Standardspråket är **svenska**. Byt till engelska under
+> **Options → AddOns → SellTrend**, eller skriv `/selltrend lang en`.
 >
-> **WoW Forever only.** The default language is **Swedish**. Switch to English with the
-> **SV / EN** button in the top right of the window, or type `/selltrend lang en`.
+> **WoW Forever only.** The default language is **Swedish**. Switch to English under
+> **Options → AddOns → SellTrend**, or type `/selltrend lang en`.
 
 WoW-addon som loggar dina AH-försäljningar och visar:
 
@@ -36,13 +36,14 @@ WoW-addon som loggar dina AH-försäljningar och visar:
 | `/selltrend del [föremål]` | Sluta bevaka |
 | `/selltrend auto` | Växla auto-bevakning av sålda föremål |
 | `/selltrend reset` | Nollställ räknaren för sålt |
+| `/selltrend options` | Öppna inställningarna (även knappen *Inställningar* i fönstret och Options → AddOns → SellTrend): språk, logg i chatten, auto-bevakning, minikartknapp |
 | `/selltrend minimap` | Visa/dölj den runda knappen vid minikartan (av som standard, dra den för att flytta) |
 | `/selltrend claim` | Koppla äldre försäljningar utan karaktär till den inloggade karaktären |
 | Knappen *Karaktärer* | Välj vilka karaktärer (samma realm och faction) som räknas ihop i väskans tooltip |
 | Ctrl+Alt-klick, eller Ctrl + dra in i rutan | Ignorera föremålet i väskvärdet (mana, skinning-kniv, utbytesgear...) |
 | `/selltrend ignore [föremål]` / `/selltrend unignore [föremål]` | Ignorera / räkna igen |
 | Knappen *Ignorerade (N)* | Visa ignorerade föremål i listan; högerklick tar bort |
-| `/selltrend lang en` / `/selltrend lang sv` | Byt språk till engelska/svenska (även knappen uppe till höger i fönstret) |
+| `/selltrend lang en` / `/selltrend lang sv` | Byt språk till engelska/svenska (även under Inställningar) |
 | Klick på rad | Visa trendgraf |
 | Shift-klick på historikrad | Lägg till i bevakning |
 | Högerklick på bevakad rad | Sluta bevaka |

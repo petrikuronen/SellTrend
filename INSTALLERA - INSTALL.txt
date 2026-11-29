@@ -7,8 +7,8 @@ SVENSKA
 -------
 VIKTIGT INNAN DU INSTALLERAR
 - SellTrend fungerar bara i WoW Forever (inte retail eller Classic).
-- Standardspråket är svenska. Byt till engelska med knappen SV / EN uppe till
-  höger i SellTrend-fönstret, eller skriv /selltrend lang en.
+- Standardspråket är svenska. Byt till engelska under Options -> AddOns ->
+  SellTrend (eller knappen Inställningar i fönstret), eller skriv /selltrend lang en.
 
 Enklast: installera via CurseForge-appen (sök på SellTrend under World of Warcraft Forever),
 eller ladda ner zip-filen under Files på CurseForge-sidan ovan och följ stegen nedan.
@@ -33,8 +33,8 @@ ENGLISH
 -------
 IMPORTANT BEFORE YOU INSTALL
 - SellTrend works in WoW Forever only (not retail or Classic).
-- The default language is SWEDISH. Switch to English with the SV / EN button in
-  the top right of the SellTrend window, or type /selltrend lang en.
+- The default language is SWEDISH. Switch to English under Options -> AddOns ->
+  SellTrend (or the Settings button in the window), or type /selltrend lang en.
 
 Easiest: install with the CurseForge app (search for SellTrend under World of Warcraft Forever),
 or download the zip under Files on the CurseForge page above and follow the steps below.

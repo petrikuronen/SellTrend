@@ -12,4 +12,5 @@
 Locale.lua
 Core.lua
 UI.lua
+Options.lua
 AHModern.lua

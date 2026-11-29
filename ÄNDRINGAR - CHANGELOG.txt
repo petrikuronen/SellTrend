@@ -13,9 +13,15 @@ SV:
   har loggat in sedan uppdateringen.
 - Karaktärspanelen rullar om listan inte får plats, och blir aldrig högre än
   huvudfönstret.
-- Rund knapp vid minikartan (av som standard). Slå på med bocken "Knapp vid
-  minikartan" i fönstret eller /selltrend minimap. Klick öppnar fönstret, dra
-  för att flytta den längs kanten, musen över visar väskvärdet och pengarna.
+- Rund knapp vid minikartan (av som standard). Slå på under Inställningar eller
+  med /selltrend minimap. Klick öppnar fönstret, dra för att flytta den längs
+  kanten, musen över visar väskvärdet och pengarna.
+- Ny sida för inställningar under Options -> AddOns -> SellTrend: språk, logg i
+  chatten, auto-bevakning och minikartknapp. Knappen "Inställningar" i fönstret
+  och /selltrend options öppnar den. Språkknappen och bockarna i fönstret är
+  borttagna, så fönstret blir renare.
+- Klick på inställningssidan skriver inget i chatten. Kommandona bekräftar
+  fortfarande i chatten.
 
 EN:
 - The bag tooltip shows "Money on this character" below "Sold since ...".
@@ -27,9 +33,15 @@ EN:
   since the update.
 - The Characters panel scrolls if the list does not fit, and is never taller
   than the main window.
-- Round minimap button (off by default). Turn it on with the "Minimap button"
-  checkbox in the window or /selltrend minimap. Click opens the window, drag to
-  move it along the edge, hover shows the bag value and your money.
+- Round minimap button (off by default). Turn it on under Settings or with
+  /selltrend minimap. Click opens the window, drag to move it along the edge,
+  hover shows the bag value and your money.
+- New settings page under Options -> AddOns -> SellTrend: language, chat log,
+  auto-watch and minimap button. The "Settings" button in the window and
+  /selltrend options open it. The language button and checkboxes in the window
+  are gone, so the window is cleaner.
+- Clicking on the settings page prints nothing in chat. The commands still
+  confirm in chat.
 
 0.9.13
 -----

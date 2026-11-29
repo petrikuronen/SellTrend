@@ -1,6 +1,6 @@
 > SellTrend is made for and tested on the WoW Forever client. It will not work on retail or Classic.
 >
-> The default language is Swedish. Switch to English with the **SV / EN** button in the top right of the SellTrend window, or type `/selltrend lang en`. Your choice is saved.
+> The default language is Swedish. Switch to English under **Options → AddOns → SellTrend** (or the **Settings** button in the SellTrend window), or type `/selltrend lang en`. Your choice is saved.
 
 ## What it does
 
@@ -57,6 +57,7 @@ Items you have sold show your last price, estimated price, sold/expired count an
 | Command | What it does |
 |---|---|
 | `/selltrend` | Open or close the window (also in the addon menu by the minimap) |
+| `/selltrend options` | Open the settings: language, chat log, auto-watch, minimap button (also under Options → AddOns → SellTrend) |
 | `/selltrend lang en` / `sv` | Switch language between English and Swedish |
 | `/selltrend add [item]` / `del [item]` | Watch / stop watching an item |
 | `/selltrend ignore [item]` / `unignore [item]` | Ignore / include an item in the bag value |

@@ -226,9 +226,11 @@ function ns.Info(msg)
   ns.Print(msg)
 end
 
-function ns.SetChat(on)
+-- quiet = anropad från inställningssidan, där bocken redan visar läget
+function ns.SetChat(on, quiet)
   ns.db.settings.chat = on and true or false
-  ns.Print(L["Meddelanden i chatten: "] .. (on and L["PÅ"] or L["AV"]))
+  if not quiet then ns.Print(L["Meddelanden i chatten: "] .. (on and L["PÅ"] or L["AV"])) end
+  if ns.RefreshOptions then ns.RefreshOptions() end
   if ns.RequestRefresh then ns.RequestRefresh() end
 end
 
@@ -929,10 +931,11 @@ function ns.UpdateMinimapButton()
   end
 end
 
-function ns.SetMinimap(on)
+function ns.SetMinimap(on, quiet)
   ns.db.settings.minimap = on and true or false
   ns.UpdateMinimapButton()
-  ns.Print(L["Knapp vid minikartan: "] .. (on and L["PÅ"] or L["AV"]))
+  if not quiet then ns.Print(L["Knapp vid minikartan: "] .. (on and L["PÅ"] or L["AV"])) end
+  if ns.RefreshOptions then ns.RefreshOptions() end
   if ns.RequestRefresh then ns.RequestRefresh() end
 end
 
@@ -1073,11 +1076,14 @@ SlashCmdList.SELLTREND = function(msg)
     ns.PrintBags()
   elseif cmd == "chat" or cmd == "chatt" then
     ns.SetChat(not (ns.db.settings.chat ~= false))
+  elseif cmd == "options" or cmd == "config" or cmd == "inställningar" then
+    ns.OpenOptions()
   elseif cmd == "minimap" or cmd == "minikarta" then
     ns.SetMinimap(not ns.db.settings.minimap)
   elseif cmd == "auto" then
     ns.db.settings.autoWatch = not ns.db.settings.autoWatch
     ns.Print(L["Auto-bevakning av sålda föremål: "] .. (ns.db.settings.autoWatch and L["PÅ"] or L["AV"]))
+    if ns.RefreshOptions then ns.RefreshOptions() end
     ns.RequestRefresh()
   elseif cmd == "diag" then
     local function has(v) return v and ("|cff40ff40" .. L["ja"] .. "|r") or ("|cffff5050" .. L["nej"] .. "|r") end
@@ -1091,6 +1097,7 @@ SlashCmdList.SELLTREND = function(msg)
     print("  " .. L["AH-analys laddad: "] .. has(ns.AHLoaded) .. "   unpack: " .. has(unpack) .. "   debugstack: " .. has(debugstack))
   elseif cmd == "help" or cmd == "hjälp" then
     ns.Print(L["/selltrend - öppna/stäng fönstret"])
+    ns.Print(L["/selltrend options - inställningar (språk, chatt, minikarta...)"])
     ns.Print(L["/selltrend add [föremål] - bevaka, /selltrend del [föremål] - sluta bevaka"])
     ns.Print(L["/selltrend auto - växla auto-bevakning av sålda föremål"])
     ns.Print(L["/selltrend ignore [föremål] - räkna inte i väskvärdet, /selltrend unignore [föremål] - räkna igen"])

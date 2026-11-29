@@ -540,18 +540,13 @@ local function Build()
   local title = Static(Text(f, "GameFontHighlight"), "försäljningar & värde", "|cff33ff99SellTrend|r - ")
   title:SetPoint("TOP", 0, -5)
 
-  -- Språkknapp: visar språket du byter till
-  local lb = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-  lb:SetSize(70, 18)
-  lb:SetPoint("TOPRIGHT", f, "TOPRIGHT", -28, -3)
-  lb:SetScript("OnClick", function() ns.SetLang(ns.Lang() == "en" and "sv" or "en") end)
-  lb:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-    GameTooltip:SetText(L["Byt språk"])
-    GameTooltip:Show()
-  end)
-  lb:SetScript("OnLeave", GameTooltip_Hide)
-  f.langBtn = lb
+  -- Inställningar (språk, chatt, minikarta...) ligger under Options -> AddOns -> SellTrend
+  local ob = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  ob:SetSize(110, 18)
+  ob:SetPoint("TOPRIGHT", f, "TOPRIGHT", -28, -3)
+  Static(ob, "Inställningar")
+  ob:SetScript("OnClick", function() ns.OpenOptions() end)
+  f.optBtn = ob
 
   -- Vänster: historik
   local h1 = Static(Text(f, "GameFontNormal"), "Försäljningshistorik")
@@ -628,25 +623,6 @@ local function Build()
   hint:SetJustifyH("LEFT")
   f.hint = hint
 
-  local cb = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
-  cb:SetSize(22, 22)
-  cb:SetPoint("TOPLEFT", RIGHT_X - 2, -92)
-  local cbt = Static(Text(f, "GameFontHighlightSmall"), "Bevaka sålda föremål automatiskt")
-  cbt:SetPoint("LEFT", cb, "RIGHT", 2, 0)
-  cb:SetScript("OnClick", function(self)
-    ns.db.settings.autoWatch = self:GetChecked() and true or false
-  end)
-  f.autoCB = cb
-
-  -- Logg i chatten (sålt, bevakar...) av/på
-  local cc = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
-  cc:SetSize(22, 22)
-  cc:SetPoint("TOPLEFT", RIGHT_X + 220, -92)
-  local cct = Static(Text(f, "GameFontHighlightSmall"), "Logg i chatten")
-  cct:SetPoint("LEFT", cc, "RIGHT", 2, 0)
-  cc:SetScript("OnClick", function(self) ns.SetChat(self:GetChecked()) end)
-  f.chatCB = cc
-
   f.watch = CreateList("watch", RIGHT_X, -134, 200)
   f.watchHdr = Headers(f.watch, "Föremål", "Uppskattat/st", "Värde", "Antal")
 
@@ -699,15 +675,6 @@ local function Build()
     RefreshCharPanel()
   end)
 
-  -- Knapp vid minikartan av/på
-  local mm = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
-  mm:SetSize(20, 20)
-  mm:SetPoint("TOPLEFT", cbtn, "BOTTOMLEFT", -2, -1)   -- under Karaktärer, fritt från summaraderna
-  local mmt = Static(Text(f, "GameFontHighlightSmall"), "Knapp vid minikartan")
-  mmt:SetPoint("LEFT", mm, "RIGHT", 2, 0)
-  mm:SetScript("OnClick", function(self) ns.SetMinimap(self:GetChecked()) end)
-  f.mmCB = mm
-
   f:SetScript("OnShow", function() ns.Refresh() end)
 
   StaticPopupDialogs["SELLTREND_DELETE"] = {
@@ -721,24 +688,16 @@ local function Build()
     end,
     timeout = 0, whileDead = true, hideOnEscape = true,
   }
-  lb:SetText(ns.LangLabel())
 end
 
--- Språkknappen visar aktivt språk: SV ljust och EN grått, eller tvärtom
-function ns.LangLabel()
-  if ns.Lang() == "en" then return "|cff808080SV|r / |cffffffffEN|r" end
-  return "|cffffffffSV|r / |cff808080EN|r"
-end
 -- Byt alla texter till valt språk utan /reload
 function ns.ApplyLang()
   for _, o in ipairs(statics) do o:SetText(o.lpre .. L[o.lkey]) end
   if StaticPopupDialogs.SELLTREND_DELETE then
     StaticPopupDialogs.SELLTREND_DELETE.text = L["Radera all försäljningshistorik för %s?"]
   end
-  if f then
-    f.langBtn:SetText(ns.LangLabel())
-    ns.Refresh()
-  end
+  if ns.RefreshOptions then ns.RefreshOptions() end
+  if f then ns.Refresh() end
 end
 
 ---------------------------------------------------------------------------
@@ -791,9 +750,6 @@ DoRefresh = function()
     end, L["Inga bevakade föremål.\nDra in något i rutan ovanför."])
   end
 
-  f.autoCB:SetChecked(ns.db.settings.autoWatch)
-  f.chatCB:SetChecked(ns.db.settings.chat ~= false)
-  f.mmCB:SetChecked(ns.db.settings.minimap and true or false)
 
   f.junkL:SetText(string.format(L["|cff9d9d9dGråa föremål|r (%d st)"], bag.junkCount))
   f.junkV:SetText(Money(bag.junk))

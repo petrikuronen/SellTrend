@@ -121,6 +121,21 @@ local EN = {
   ["Knapp vid minikartan"] = "Minimap button",
   ["Knapp vid minikartan: "] = "Minimap button: ",
   ["Klicka för att öppna. Dra för att flytta."] = "Click to open. Drag to move.",
+  ["Inställningar"] = "Settings",
+  ["Språk"] = "Language",
+  ["Allmänt"] = "General",
+  ["Version "] = "Version ",
+  ["Öppna SellTrend"] = "Open SellTrend",
+  ["Gäller alla texter i SellTrend, även meddelanden i chatten."] =
+    "Applies to all SellTrend texts, including chat messages.",
+  ["Meddelanden om sålda och utgångna auktioner, bevakningar m.m. Fel och svar på kommandon visas alltid."] =
+    "Messages about sold and expired auctions, watching etc. Errors and command replies always show.",
+  ["Föremål du säljer på AH läggs till i bevakningslistan och värderas till uppskattat AH-pris i väskorna."] =
+    "Items you sell on the AH are added to the watchlist and valued at estimated AH price in your bags.",
+  ["Rund knapp vid minikartan. Klicka för att öppna SellTrend, dra för att flytta den längs kanten."] =
+    "Round button by the minimap. Click to open SellTrend, drag to move it along the edge.",
+  ["Inställningarna finns under Options -> AddOns -> SellTrend."] = "Settings are under Options -> AddOns -> SellTrend.",
+  ["/selltrend options - inställningar (språk, chatt, minikarta...)"] = "/selltrend options - settings (language, chat, minimap...)",
   ["/selltrend minimap - visa/dölj knappen vid minikartan"] = "/selltrend minimap - show/hide the minimap button",
   ["Inloggad nu"] = "Logged in now",
   ["Pengar från senast inloggad: %s"] = "Money as of last login: %s",
@@ -194,9 +209,15 @@ ns.L = setmetatable({}, { __index = function(_, k)
   return k
 end })
 
-function ns.SetLang(l)
+-- Språken som går att välja under Inställningar (namnet på sitt eget språk)
+ns.LANGS = {
+  { code = "sv", name = "Svenska" },
+  { code = "en", name = "English" },
+}
+
+function ns.SetLang(l, quiet)
   if not ns.db then return end
   ns.db.settings.lang = (l == "en") and "en" or "sv"
-  ns.Print(ns.db.settings.lang == "en" and "Language: English" or "Språk: svenska")
+  if not quiet then ns.Print(ns.db.settings.lang == "en" and "Language: English" or "Språk: svenska") end
   if ns.ApplyLang then ns.ApplyLang() end
 end
