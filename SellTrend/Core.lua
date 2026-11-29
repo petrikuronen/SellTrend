@@ -68,7 +68,14 @@ function ns.GroupId(c) return (c.realm or "?") .. "|" .. (c.faction or "?") end
 
 function ns.GroupLabel(c)
   local f = (c.faction == "Alliance" and L["Alliansen"]) or (c.faction == "Horde" and L["Horden"]) or (c.faction or "?")
-  return (c.realm or "?") .. " - " .. f
+  if c.realm and c.realm ~= "" and c.realm ~= "?" then return c.realm .. " - " .. f end
+  return f   -- Forever ger ibland inget realm-namn
+end
+
+local function RealmName()
+  local r = GetRealmName and GetRealmName()
+  if not r or r == "" then r = GetNormalizedRealmName and GetNormalizedRealmName() end
+  return (r and r ~= "") and r or nil
 end
 
 -- Gamla försäljningar som sparades innan karaktärer fanns (x.c saknas)
@@ -88,9 +95,10 @@ function ns.RegisterChar()
   ns.charKey = key
   local c = ns.db.chars[key]
   if not c then
-    c = { name = UnitName("player"), realm = GetRealmName and GetRealmName() or "?" }
+    c = { name = UnitName("player") }
     ns.db.chars[key] = c
   end
+  c.realm = RealmName() or c.realm or ""
   c.merge = c.merge or {}   -- inga andra karaktärer valda från början
   c.include = nil           -- gammal gemensam bock (0.9.11), ersatt av merge
   c.faction = (UnitFactionGroup and UnitFactionGroup("player")) or c.faction
