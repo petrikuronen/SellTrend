@@ -36,6 +36,8 @@ WoW-addon som loggar dina AH-försäljningar och visar:
 | `/selltrend del [föremål]` | Sluta bevaka |
 | `/selltrend auto` | Växla auto-bevakning av sålda föremål |
 | `/selltrend reset` | Nollställ räknaren för sålt |
+| `/selltrend claim` | Koppla äldre försäljningar utan karaktär till den inloggade karaktären |
+| Knappen *Karaktärer* | Välj vilka karaktärer (samma realm och faction) som räknas ihop i väskans tooltip |
 | Ctrl+Alt-klick, eller Ctrl + dra in i rutan | Ignorera föremålet i väskvärdet (mana, skinning-kniv, utbytesgear...) |
 | `/selltrend ignore [föremål]` / `/selltrend unignore [föremål]` | Ignorera / räkna igen |
 | Knappen *Ignorerade (N)* | Visa ignorerade föremål i listan; högerklick tar bort |
@@ -55,6 +57,16 @@ WoW-addon som loggar dina AH-försäljningar och visar:
 - **Tooltip på ryggsäcken och pengarna** i väskan: gråa föremål, övriga föremål till handlarpris,
   bevakade föremål till uppskattat AH-pris, totalt värde, och vad du sålt idag.
 - Handlarförsäljning räknas som pengar som ökar medan en handlare är öppen. Köper du tillbaka något räknas det inte bort.
+
+## Flera karaktärer
+
+- Varje försäljning sparas med vilken karaktär som sålde den. Historiken och "sålt idag / sedan nollställning"
+  visar den karaktär du är inloggad på. Uppskattat pris och trend bygger på alla dina karaktärers försäljningar.
+- Nya karaktärer läggs till automatiskt när du loggar in. Under knappen **Karaktärer** bockar du i vilka som
+  ska räknas ihop. De ihopslagna summorna visas på en egen rad i väskans tooltip.
+- Bara karaktärer på **samma realm och faction** räknas ihop, eftersom pengar inte kan flyttas mellan dem.
+- Försäljningar från innan den här funktionen fanns saknar karaktär. Kör `/selltrend claim` på den karaktär som
+  sålde dem, så kopplas de (och de gamla räknarna) dit.
 
 ## AH-analys
 

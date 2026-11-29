@@ -1,6 +1,24 @@
 SellTrend - ändringar / changelog
 =================================
 
+0.9.11
+-----
+SV:
+- Flera karaktärer: varje försäljning sparas med vilken karaktär som sålde den.
+  Historiken och "sålt idag / sedan nollställning" visar den inloggade karaktären.
+- Ny knapp "Karaktärer" med en bock per karaktär. Bockade karaktärer på samma realm
+  och faction räknas ihop på en egen rad i väskans tooltip.
+- /selltrend claim kopplar äldre försäljningar (utan karaktär) och de gamla räknarna
+  till den karaktär du kör det på.
+
+EN:
+- Several characters: each sale remembers which character sold it. The history and
+  "sold today / since reset" show the character you are logged in on.
+- New "Characters" button with a checkbox per character. Checked characters on the
+  same realm and faction are added up on their own row in the bag tooltip.
+- /selltrend claim assigns older sales (without a character) and the old counters
+  to the character you run it on.
+
 0.9.10 (första publika beta)
 -----
 SV:

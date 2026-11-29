@@ -40,6 +40,11 @@ The bottom of the window shows what you have earned **today** and **since your l
 
 AH earnings are the sale price minus the AH cut. The **deposit** you paid when posting comes back in the same mail, but it is not counted as earnings, since it was your own money. That is why WoW's "You gained" message can be higher than SellTrend's total. The chat line for each sale shows the deposit separately, for example `received 21s 71c (+1s 20c deposit back)`.
 
+### Several characters
+- Each sale remembers which character sold it. The history and the "sold today / since reset" counters show the character you are logged in on. Estimated prices and trends use the sales of all your characters.
+- New characters are added automatically when you log in. Use the **Characters** button to check which ones to add up. Their combined totals are shown on their own row in the bag tooltip.
+- Only characters on the **same realm and faction** are added up, since money cannot be moved between them.
+
 ### Tooltips
 Items you have sold show your last price, estimated price, sold/expired count and the latest AH likely price in their tooltip.
 
@@ -53,6 +58,7 @@ Items you have sold show your last price, estimated price, sold/expired count an
 | `/selltrend ignore [item]` / `unignore [item]` | Ignore / include an item in the bag value |
 | `/selltrend bags` | List the items in your bags and which category they count in |
 | `/selltrend reset` | Reset the "sold since" counter |
+| `/selltrend claim` | Assign older sales without a character to the character you are logged in on |
 | `/selltrend auto` | Toggle auto-watching of items you sell |
 | `/selltrend chat` | Toggle SellTrend messages in chat |
 | `/selltrend help` | Show all commands |

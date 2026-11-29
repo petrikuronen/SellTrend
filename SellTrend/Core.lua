@@ -26,7 +26,9 @@ local defaults = {
   posted   = {},   -- [itemName] = { {t=, unit=, count=}, ... } dina senaste upplägg
   ah       = {},   -- [itemName] = { t=, min=, likely=, qty=, auctions= } senaste AH-sökningen
   settings = { autoWatch = true, lang = "sv", chat = true },
-  stats    = { resetAt = 0, ah = 0, vendor = 0, day = "", dayAh = 0, dayVendor = 0 },
+  chars     = {},  -- ["Namn-Realm"] = { name=, realm=, faction=, include=true, seen= }
+  charStats = {},  -- ["Namn-Realm"] = { resetAt=, ah=, vendor=, day=, dayAh=, dayVendor= }
+  -- stats (gammal, gemensam för alla karaktärer) finns kvar tills /selltrend claim flyttar den
 }
 
 -- Egen myntformatering (GetCoinTextureString finns inte i alla klienter)
@@ -46,12 +48,118 @@ end
 ---------------------------------------------------------------------------
 -- Intäkter: idag och sedan senaste nollställning
 ---------------------------------------------------------------------------
-function ns.Stats()
-  local s = ns.db.stats
+---------------------------------------------------------------------------
+-- Karaktärer
+-- Allt sparas per konto, men varje försäljning får veta vilken karaktär som
+-- sålde den (x.c). Räknarna för sålt idag/sedan nollställning är per karaktär.
+-- Karaktärer slås bara ihop inom samma realm och faction, eftersom pengar
+-- inte kan flyttas till andra realms eller den andra factionen.
+---------------------------------------------------------------------------
+function ns.CharKey()
+  if ns.charKey then return ns.charKey end
+  local name = UnitName("player")
+  local realm = GetRealmName and GetRealmName()
+  if not name or name == "" or name == UNKNOWNOBJECT then return nil end
+  return name .. "-" .. (realm or "?")
+end
+
+function ns.GroupId(c) return (c.realm or "?") .. "|" .. (c.faction or "?") end
+
+function ns.GroupLabel(c)
+  local f = (c.faction == "Alliance" and L["Alliansen"]) or (c.faction == "Horde" and L["Horden"]) or (c.faction or "?")
+  return (c.realm or "?") .. " - " .. f
+end
+
+-- Gamla försäljningar som sparades innan karaktärer fanns (x.c saknas)
+function ns.CountUnclaimed()
+  local n = 0
+  for _, tbl in ipairs({ ns.db.sales, ns.db.expired }) do
+    for _, list in pairs(tbl) do
+      for _, x in ipairs(list) do if x.c == nil then n = n + 1 end end
+    end
+  end
+  return n
+end
+
+function ns.RegisterChar()
+  local key = ns.CharKey()
+  if not key then return end
+  ns.charKey = key
+  local c = ns.db.chars[key]
+  if not c then
+    c = { name = UnitName("player"), realm = GetRealmName and GetRealmName() or "?", include = true }
+    ns.db.chars[key] = c
+  end
+  c.faction = (UnitFactionGroup and UnitFactionGroup("player")) or c.faction
+  c.seen = time()
+  local n = ns.CountUnclaimed()
+  if n > 0 then
+    ns.Print(string.format(L["%d äldre försäljningar saknar karaktär och visas på alla karaktärer. Kör /selltrend claim på den karaktär som sålde dem."], n))
+  end
+end
+
+-- /selltrend claim: koppla allt utan karaktär till den inloggade karaktären
+function ns.Claim()
+  local key = ns.CharKey()
+  if not key then return end
+  local n = 0
+  for _, tbl in ipairs({ ns.db.sales, ns.db.expired }) do
+    for _, list in pairs(tbl) do
+      for _, x in ipairs(list) do
+        if x.c == nil then x.c = key; n = n + 1 end
+      end
+    end
+  end
+  local old = ns.db.stats
+  if old then
+    local s = ns.Stats(key)
+    s.ah, s.vendor = s.ah + (old.ah or 0), s.vendor + (old.vendor or 0)
+    if old.resetAt and old.resetAt > 0 and old.resetAt < s.resetAt then s.resetAt = old.resetAt end
+    if old.day == s.day then
+      s.dayAh, s.dayVendor = s.dayAh + (old.dayAh or 0), s.dayVendor + (old.dayVendor or 0)
+    end
+    ns.db.stats = nil
+  end
+  if n == 0 and not old then
+    ns.Print(L["Inget att koppla - allt har redan en karaktär."])
+  else
+    ns.Print(string.format(L["%d försäljningar och utgångna auktioner kopplade till %s."], n, key))
+  end
+  if ns.RequestRefresh then ns.RequestRefresh() end
+end
+
+local function RollDay(s)
   local today = date("%Y-%m-%d")
   if s.day ~= today then s.day, s.dayAh, s.dayVendor = today, 0, 0 end
   if not s.resetAt or s.resetAt == 0 then s.resetAt = time() end
   return s
+end
+
+-- Räknarna för en karaktär (standard: den inloggade)
+function ns.Stats(key)
+  key = key or ns.CharKey() or "?"
+  local s = ns.db.charStats[key]
+  if not s then
+    s = { resetAt = time(), ah = 0, vendor = 0, day = "", dayAh = 0, dayVendor = 0 }
+    ns.db.charStats[key] = s
+  end
+  return RollDay(s)
+end
+
+-- Summa för bockade karaktärer i samma realm/faction som den inloggade
+function ns.GroupTotals()
+  local cur = ns.CharKey()
+  local me = cur and ns.db.chars[cur]
+  if not me then return 0 end
+  local gid = ns.GroupId(me)
+  local n, day, since = 0, 0, 0
+  for key, c in pairs(ns.db.chars) do
+    if ns.GroupId(c) == gid and (key == cur or c.include) then
+      local s = ns.Stats(key)
+      n, day, since = n + 1, day + s.dayAh + s.dayVendor, since + s.ah + s.vendor
+    end
+  end
+  return n, day, since, ns.GroupLabel(me)
 end
 
 function ns.AddEarning(kind, amount)
@@ -361,7 +469,7 @@ function ns.ScanInbox()
         db.sales[g.name] = list
         for j = 1, new do
           local t, approx = EventTime("sold", g.name, g.days[j], now)
-          list[#list + 1] = { t = t, approx = approx or nil, unit = g.gross / g.count,
+          list[#list + 1] = { t = t, approx = approx or nil, unit = g.gross / g.count, c = ns.CharKey(),
                               count = g.count, gross = g.gross, net = g.net }
         end
         table.sort(list, function(a, b) return a.t < b.t end)
@@ -378,7 +486,8 @@ function ns.ScanInbox()
         db.expired[g.name] = list
         for j = 1, new do
           local t, approx = EventTime("exp", g.name, g.days[j], now)
-          list[#list + 1] = { t = t, approx = approx or nil, count = g.count, unit = PostedPriceBefore(g.name, t) }
+          list[#list + 1] = { t = t, approx = approx or nil, count = g.count, unit = PostedPriceBefore(g.name, t),
+                              c = ns.CharKey() }
         end
         table.sort(list, function(a, b) return a.t < b.t end)
         expired = expired + new
@@ -557,15 +666,32 @@ function ns.BuildIgnoreRows(ignored)
   return rows
 end
 
+-- Historiken visar den inloggade karaktärens försäljningar (och gamla utan karaktär).
+-- Uppskattat pris och trend bygger på alla karaktärers försäljningar.
+local function Mine(list, cur)
+  local out = {}
+  for _, x in ipairs(list or {}) do
+    if x.c == nil or x.c == cur then out[#out + 1] = x end
+  end
+  return out
+end
+
 function ns.BuildHistoryRows()
-  local names = {}
-  for name, s in pairs(ns.db.sales) do if #s > 0 then names[name] = true end end
-  for name, e in pairs(ns.db.expired) do if #e > 0 then names[name] = true end end
+  local cur = ns.CharKey()
+  local mine = {}
+  for name, s in pairs(ns.db.sales) do
+    local m = Mine(s, cur)
+    if #m > 0 then mine[name] = mine[name] or {}; mine[name].s = m end
+  end
+  for name, e in pairs(ns.db.expired) do
+    local m = Mine(e, cur)
+    if #m > 0 then mine[name] = mine[name] or {}; mine[name].e = m end
+  end
 
   local rows = {}
-  for name in pairs(names) do
-    local s = ns.db.sales[name] or {}
-    local e = ns.db.expired[name] or {}
+  for name, m in pairs(mine) do
+    local s = m.s or {}
+    local e = m.e or {}
     local id = ns.ItemIDFromName(name)
     local lastT = math.max(s[#s] and s[#s].t or 0, e[#e] and e[#e].t or 0)
     rows[#rows + 1] = {
@@ -663,6 +789,14 @@ local function AddBagValueLines(tt)
   tt:AddLine(" ")
   tt:AddDoubleLine(L["Sålt idag (AH + handlare)"], ns.Coins(s.dayAh + s.dayVendor), 0.7, 0.7, 0.7, 1, 1, 1)
   tt:AddDoubleLine(L["Sålt sedan "] .. date("%d/%m %H:%M", s.resetAt), ns.Coins(s.ah + s.vendor), 0.7, 0.7, 0.7, 1, 1, 1)
+  -- Bockade karaktärer på samma realm och faction (bara om det är fler än du)
+  local n, day, since, label = ns.GroupTotals()
+  if n and n > 1 then
+    tt:AddLine(" ")
+    tt:AddLine(string.format(L["Valda karaktärer, %s (%d st)"], label, n), 0.4, 0.8, 1)
+    tt:AddDoubleLine(L["  Sålt idag"], ns.Coins(day), 0.7, 0.7, 0.7, 1, 1, 1)
+    tt:AddDoubleLine(L["  Sålt sedan nollställning"], ns.Coins(since), 0.7, 0.7, 0.7, 1, 1, 1)
+  end
   if v.pending then tt:AddLine(L["Laddar föremålsdata... håll musen här igen."], 0.6, 0.6, 0.6) end
   tt:Show()
 end
@@ -744,6 +878,7 @@ ev:SetScript("OnEvent", function(self, event, arg1)
   elseif event == "CHAT_MSG_SYSTEM" then
     pcall(ns.OnSystemMessage, arg1)
   elseif event == "PLAYER_LOGIN" then
+    pcall(ns.RegisterChar)
     pcall(SetupBagHooks)
     pcall(ns.RegisterShortSlash)
   elseif event == "MERCHANT_SHOW" then
@@ -820,6 +955,8 @@ SlashCmdList.SELLTREND = function(msg)
     if a:find("^en") then ns.SetLang("en")
     elseif a:find("^sv") then ns.SetLang("sv")
     else ns.SetLang(ns.Lang() == "en" and "sv" or "en") end
+  elseif cmd == "claim" then
+    ns.Claim()
   elseif cmd == "bags" or cmd == "väskor" then
     ns.PrintBags()
   elseif cmd == "chat" or cmd == "chatt" then
@@ -844,6 +981,7 @@ SlashCmdList.SELLTREND = function(msg)
     ns.Print(L["/selltrend auto - växla auto-bevakning av sålda föremål"])
     ns.Print(L["/selltrend ignore [föremål] - räkna inte i väskvärdet, /selltrend unignore [föremål] - räkna igen"])
     ns.Print(L["/selltrend reset - nollställ räknaren för sålt"])
+    ns.Print(L["/selltrend claim - koppla äldre försäljningar till den här karaktären"])
     ns.Print(L["/selltrend chat - växla meddelanden i chatten"])
     ns.Print(L["/selltrend bags - lista föremålen i väskorna och vilken kategori de räknas i"])
     ns.Print(L["/selltrend lang en|sv - byt språk"])

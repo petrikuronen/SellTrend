@@ -103,6 +103,21 @@ local EN = {
     "Approximate time: when the mail was collected (you were not online when it happened).",
   ["/sl fungerar som genväg till /selltrend."] = "/sl works as a shortcut for /selltrend.",
   [" (+%s deposition tillbaka)"] = " (+%s deposit back)",
+  ["Alliansen"] = "Alliance",
+  ["Horden"] = "Horde",
+  ["%d äldre försäljningar saknar karaktär och visas på alla karaktärer. Kör /selltrend claim på den karaktär som sålde dem."] =
+    "%d older sales have no character and show on all characters. Run /selltrend claim on the character that sold them.",
+  ["Inget att koppla - allt har redan en karaktär."] = "Nothing to claim - everything already has a character.",
+  ["%d försäljningar och utgångna auktioner kopplade till %s."] = "%d sales and expired auctions assigned to %s.",
+  ["/selltrend claim - koppla äldre försäljningar till den här karaktären"] =
+    "/selltrend claim - assign older sales to this character",
+  ["Valda karaktärer, %s (%d st)"] = "Selected characters, %s (%d)",
+  ["  Sålt idag"] = "  Sold today",
+  ["  Sålt sedan nollställning"] = "  Sold since reset",
+  ["Karaktärer"] = "Characters",
+  ["(du)"] = "(you)",
+  ["Bockade karaktärer på samma realm och faction som du spelar räknas ihop i väskans tooltip. Pengar kan inte flyttas till andra realms eller den andra factionen, så de räknas aldrig ihop."] =
+    "Checked characters on the same realm and faction as the one you play are added up in the bag tooltip. Money cannot be moved to other realms or the other faction, so those are never added up.",
   ["Logg i chatten"] = "Log in chat",
   ["Meddelanden i chatten: "] = "Chat messages: ",
   ["/selltrend chat - växla meddelanden i chatten"] = "/selltrend chat - toggle chat messages",

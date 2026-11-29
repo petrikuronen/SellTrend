@@ -342,6 +342,96 @@ end
 ---------------------------------------------------------------------------
 -- Bygg fönstret
 ---------------------------------------------------------------------------
+---------------------------------------------------------------------------
+-- Karaktärspanelen: välj vilka karaktärer som räknas ihop i väskans tooltip
+---------------------------------------------------------------------------
+local function BuildCharPanel()
+  local p = CreateFrame("Frame", nil, f, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  p:SetWidth(270)
+  p:SetPoint("TOPLEFT", f, "TOPRIGHT", 4, 0)
+  p:SetBackdrop({
+    bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 },
+  })
+  p:SetBackdropColor(0, 0, 0, 0.9)
+  p:EnableMouse(true)
+  p.title = Static(Text(p, "GameFontNormal"), "Karaktärer")
+  p.title:SetPoint("TOPLEFT", 12, -12)
+  p.note = Text(p, "GameFontDisableSmall")
+  p.note:SetWidth(246)
+  p.note:SetJustifyH("LEFT")
+  p.heads, p.boxes = {}, {}
+  p:Hide()
+  f.charPanel = p
+end
+
+local function RefreshCharPanel()
+  local p = f and f.charPanel
+  if not p or not p:IsShown() then return end
+  for _, h in ipairs(p.heads) do h:Hide() end
+  for _, b in ipairs(p.boxes) do b:Hide(); b.label:Hide() end
+
+  local cur = ns.CharKey()
+  local me = cur and ns.db.chars[cur]
+  local myGroup = me and ns.GroupId(me)
+  local groups, order = {}, {}
+  for key, c in pairs(ns.db.chars) do
+    local gid = ns.GroupId(c)
+    if not groups[gid] then groups[gid] = { label = ns.GroupLabel(c), list = {} }; order[#order + 1] = gid end
+    table.insert(groups[gid].list, { key = key, c = c })
+  end
+  table.sort(order, function(a, b)
+    if a == myGroup then return true elseif b == myGroup then return false end
+    return a < b
+  end)
+
+  local y, hi, bi = -36, 0, 0
+  for _, gid in ipairs(order) do
+    local grp, active = groups[gid], gid == myGroup
+    hi = hi + 1
+    local h = p.heads[hi] or Text(p, "GameFontNormalSmall")
+    p.heads[hi] = h
+    h:ClearAllPoints(); h:SetPoint("TOPLEFT", 12, y)
+    h:SetText(grp.label)
+    if active then h:SetTextColor(1, 0.82, 0) else h:SetTextColor(0.5, 0.5, 0.5) end
+    h:Show()
+    y = y - 18
+    table.sort(grp.list, function(a, b) return (a.c.name or "") < (b.c.name or "") end)
+    for _, e in ipairs(grp.list) do
+      bi = bi + 1
+      local b = p.boxes[bi]
+      if not b then
+        b = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
+        b:SetSize(20, 20)
+        b.label = Text(p, "GameFontHighlightSmall")
+        b.label:SetPoint("LEFT", b, "RIGHT", 2, 0)
+        b:SetScript("OnClick", function(self)
+          local c = ns.db.chars[self.key]
+          if c then c.include = self:GetChecked() and true or false end
+          ns.RequestRefresh()
+        end)
+        p.boxes[bi] = b
+      end
+      local isMe = e.key == cur
+      b.key = e.key
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 16, y)
+      b:SetChecked(isMe or e.c.include)
+      if isMe then b:Disable() else b:Enable() end      -- du själv räknas alltid
+      b.label:SetText((e.c.name or e.key) .. (isMe and (" |cff808080" .. L["(du)"] .. "|r") or ""))
+      if active then b.label:SetTextColor(1, 1, 1) else b.label:SetTextColor(0.5, 0.5, 0.5) end
+      b:Show(); b.label:Show()
+      y = y - 22
+    end
+    y = y - 6
+  end
+
+  p.note:ClearAllPoints()
+  p.note:SetPoint("TOPLEFT", 12, y - 2)
+  p.note:SetText(L["Bockade karaktärer på samma realm och faction som du spelar räknas ihop i väskans tooltip. Pengar kan inte flyttas till andra realms eller den andra factionen, så de räknas aldrig ihop."])
+  p:SetHeight(-y + p.note:GetStringHeight() + 18)
+end
+
 local function Build()
   f = CreateFrame("Frame", "SellTrendFrame", UIParent, "BasicFrameTemplateWithInset")
   f:SetSize(W, H)
@@ -508,6 +598,16 @@ local function Build()
   Static(rb, "Nollställ")
   rb:SetScript("OnClick", function() ns.ResetStats() end)
 
+  local cbtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  cbtn:SetSize(110, 22)
+  cbtn:SetPoint("RIGHT", rb, "LEFT", -6, 0)
+  Static(cbtn, "Karaktärer")
+  BuildCharPanel()
+  cbtn:SetScript("OnClick", function()
+    f.charPanel:SetShown(not f.charPanel:IsShown())
+    RefreshCharPanel()
+  end)
+
   f:SetScript("OnShow", function() ns.Refresh() end)
 
   StaticPopupDialogs["SELLTREND_DELETE"] = {
@@ -613,6 +713,7 @@ DoRefresh = function()
     Money(s.dayAh), Money(s.dayVendor), Money(s.dayAh + s.dayVendor)))
 
   DrawGraph(selectedName)
+  RefreshCharPanel()
 end
 
 local pending
