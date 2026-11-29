@@ -67,6 +67,8 @@ WoW-addon som loggar dina AH-försäljningar och visar:
 - Bockarna är **per karaktär** och inga är valda från början. Din main kan räkna med en alt utan att alten
   räknar med din main.
 - Bara karaktärer på **samma realm och faction** räknas ihop, eftersom pengar inte kan flyttas mellan dem.
+- Panelen visar också hur mycket **guld** varje karaktär har, och en summa för de ibockade. Andra karaktärer
+  visar beloppet från när du senast var inloggad på dem. Väskans tooltip visar pengarna på den inloggade karaktären.
 - Försäljningar från innan den här funktionen fanns saknar karaktär. Kör `/selltrend claim` på den karaktär som
   sålde dem, så kopplas de (och de gamla räknarna) dit.
 

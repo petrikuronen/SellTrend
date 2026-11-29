@@ -46,6 +46,22 @@ function ns.Coins(c)
   return table.concat(parts, " ")
 end
 
+-- Kortare form för stora belopp: under 10g allt, under 1000g guld+silver, annars bara guld
+local function Thousands(n)
+  local s = tostring(n)
+  local out = s:reverse():gsub("(%d%d%d)", "%1 "):reverse()
+  return (out:gsub("^ ", ""))
+end
+function ns.ShortCoins(c)
+  c = math.floor((tonumber(c) or 0) + 0.5)
+  local g, s = math.floor(c / 10000), math.floor(c / 100) % 100
+  if g < 10 then return ns.Coins(c) end
+  if g < 1000 then
+    return g .. GOLD .. (s > 0 and (" " .. s .. SILVER) or "")
+  end
+  return Thousands(g) .. GOLD
+end
+
 ---------------------------------------------------------------------------
 -- Intäkter: idag och sedan senaste nollställning
 ---------------------------------------------------------------------------
@@ -103,10 +119,19 @@ function ns.RegisterChar()
   c.include = nil           -- gammal gemensam bock (0.9.11), ersatt av merge
   c.faction = (UnitFactionGroup and UnitFactionGroup("player")) or c.faction
   c.seen = time()
+  ns.SaveMoney()
   local n = ns.CountUnclaimed()
   if n > 0 then
     ns.Print(string.format(L["%d äldre försäljningar saknar karaktär och visas på alla karaktärer. Kör /selltrend claim på den karaktär som sålde dem."], n))
   end
+end
+
+-- Den inloggade karaktärens pengar sparas, så att de syns i karaktärspanelen
+-- även när du är inloggad på en annan karaktär.
+function ns.SaveMoney()
+  local c = ns.charKey and ns.db and ns.db.chars[ns.charKey]
+  if not c or not GetMoney then return end
+  c.money, c.moneyAt = GetMoney(), time()
 end
 
 -- /selltrend claim: koppla allt utan karaktär till den inloggade karaktären
@@ -800,6 +825,9 @@ local function AddBagValueLines(tt)
   tt:AddLine(" ")
   tt:AddDoubleLine(L["Sålt idag (AH + handlare)"], ns.Coins(s.dayAh + s.dayVendor), 0.7, 0.7, 0.7, 1, 1, 1)
   tt:AddDoubleLine(L["Sålt sedan "] .. date("%d/%m %H:%M", s.resetAt), ns.Coins(s.ah + s.vendor), 0.7, 0.7, 0.7, 1, 1, 1)
+  if GetMoney then
+    tt:AddDoubleLine(L["Pengar på karaktären"], ns.Coins(GetMoney()), 1, 0.82, 0, 1, 1, 1)
+  end
   -- Bockade karaktärer på samma realm och faction (bara om det är fler än du)
   local n, day, since, label = ns.GroupTotals()
   if n and n > 1 then
@@ -900,6 +928,8 @@ ev:SetScript("OnEvent", function(self, event, arg1)
     local m = GetMoney()
     if merchantOpen and m > lastMoney then ns.AddEarning("vendor", m - lastMoney) end
     lastMoney = m
+    ns.SaveMoney()
+    if ns.RefreshCharPanel then ns.RefreshCharPanel() end
   elseif event == "MAIL_INBOX_UPDATE" then
     if ns.ScanInbox() > 0 then ns.RequestRefresh() end
   elseif event == "MAIL_SHOW" then

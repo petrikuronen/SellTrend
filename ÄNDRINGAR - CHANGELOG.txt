@@ -1,6 +1,30 @@
 SellTrend - ändringar / changelog
 =================================
 
+0.9.14
+-----
+SV:
+- Väskans tooltip visar "Pengar på karaktären" under "Sålt sedan ...".
+- Karaktärspanelen visar hur mycket guld varje karaktär har, och en rad "Totalt
+  ibockade" med summan för dig och de karaktärer du har bockat i. Stora belopp
+  visas utan koppar (över 10g) och utan silver (över 1 000g).
+- Andra karaktärers guld är beloppet från när du senast var inloggad på dem.
+  Håll musen över en karaktär för att se när. "-" betyder att karaktären inte
+  har loggat in sedan uppdateringen.
+- Karaktärspanelen rullar om listan inte får plats, och blir aldrig högre än
+  huvudfönstret.
+
+EN:
+- The bag tooltip shows "Money on this character" below "Sold since ...".
+- The Characters panel shows how much gold each character has, and a "Total
+  checked" row with the sum for you and the characters you have checked. Large
+  amounts are shown without copper (over 10g) and without silver (over 1,000g).
+- Other characters' gold is the amount from when you were last logged in on them.
+  Hover a character to see when. "-" means the character has not logged in
+  since the update.
+- The Characters panel scrolls if the list does not fit, and is never taller
+  than the main window.
+
 0.9.13
 -----
 SV:

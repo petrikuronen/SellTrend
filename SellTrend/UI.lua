@@ -361,7 +361,41 @@ local function BuildCharPanel()
   p.note = Text(p, "GameFontDisableSmall")
   p.note:SetWidth(246)
   p.note:SetJustifyH("LEFT")
+  p.note:SetPoint("BOTTOMLEFT", 12, 10)
+
+  -- Listan rullar om den inte får plats (panelen blir aldrig högre än huvudfönstret)
+  local sf = CreateFrame("ScrollFrame", nil, p)
+  sf:SetPoint("TOPLEFT", 4, -32)
+  sf:EnableMouseWheel(true)
+  local content = CreateFrame("Frame", nil, sf)
+  content:SetSize(250, 10)
+  sf:SetScrollChild(content)
+
+  local bar = CreateFrame("Slider", nil, p)
+  bar:SetOrientation("VERTICAL")
+  bar:SetWidth(10)
+  bar:SetPoint("TOPRIGHT", p, "TOPRIGHT", -6, -34)
+  local track = bar:CreateTexture(nil, "BACKGROUND")
+  track:SetAllPoints()
+  track:SetColorTexture(1, 1, 1, 0.08)
+  local thumb = bar:CreateTexture(nil, "OVERLAY")
+  thumb:SetColorTexture(0.6, 0.6, 0.6, 0.8)
+  thumb:SetSize(10, 30)
+  bar:SetThumbTexture(thumb)
+  bar:SetMinMaxValues(0, 0)
+  bar:SetValueStep(1)
+  bar:SetValue(0)
+  bar:SetScript("OnValueChanged", function(_, v) sf:SetVerticalScroll(v) end)
+  sf:SetScript("OnMouseWheel", function(_, d)
+    local lo, hi = bar:GetMinMaxValues()
+    bar:SetValue(math.max(lo, math.min(hi, bar:GetValue() - d * 44)))
+  end)
+  bar:Hide()
+
+  p.sf, p.content, p.bar = sf, content, bar
   p.heads, p.boxes = {}, {}
+  p.total = Text(content, "GameFontNormalSmall")
+  p.totalV = Text(content, "GameFontHighlightSmall")
   p:Hide()
   f.charPanel = p
 end
@@ -369,8 +403,11 @@ end
 local function RefreshCharPanel()
   local p = f and f.charPanel
   if not p or not p:IsShown() then return end
+  local c0 = p.content
   for _, h in ipairs(p.heads) do h:Hide() end
-  for _, b in ipairs(p.boxes) do b:Hide(); b.label:Hide() end
+  for _, b in ipairs(p.boxes) do b:Hide(); b.label:Hide(); b.money:Hide() end
+  p.total:Hide(); p.totalV:Hide()
+  ns.SaveMoney()
 
   local cur = ns.CharKey()
   local me = cur and ns.db.chars[cur]
@@ -386,26 +423,45 @@ local function RefreshCharPanel()
     return a < b
   end)
 
-  local y, hi, bi = -36, 0, 0
+  local y, hi, bi = -4, 0, 0
   for _, gid in ipairs(order) do
     local grp, active = groups[gid], gid == myGroup
     hi = hi + 1
-    local h = p.heads[hi] or Text(p, "GameFontNormalSmall")
+    local h = p.heads[hi] or Text(c0, "GameFontNormalSmall")
     p.heads[hi] = h
-    h:ClearAllPoints(); h:SetPoint("TOPLEFT", 12, y)
+    h:ClearAllPoints(); h:SetPoint("TOPLEFT", 8, y)
     h:SetText(grp.label)
     if active then h:SetTextColor(1, 0.82, 0) else h:SetTextColor(0.5, 0.5, 0.5) end
     h:Show()
     y = y - 18
     table.sort(grp.list, function(a, b) return (a.c.name or "") < (b.c.name or "") end)
+    local sum, counted = 0, 0
     for _, e in ipairs(grp.list) do
       bi = bi + 1
       local b = p.boxes[bi]
       if not b then
-        b = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
+        b = CreateFrame("CheckButton", nil, c0, "UICheckButtonTemplate")
         b:SetSize(20, 20)
-        b.label = Text(p, "GameFontHighlightSmall")
+        b.label = Text(c0, "GameFontHighlightSmall")
         b.label:SetPoint("LEFT", b, "RIGHT", 2, 0)
+        b.money = Text(c0, "GameFontHighlightSmall")
+        b.money:SetPoint("RIGHT", b, "LEFT", 232, 0)   -- högerkant 244 px in i listan
+        b:SetScript("OnEnter", function(self)
+          local c = ns.db.chars[self.key]
+          if not c then return end
+          GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+          GameTooltip:SetText(c.name or self.key)
+          if self.key == ns.CharKey() then
+            GameTooltip:AddLine(L["Inloggad nu"], 0.7, 0.7, 0.7)
+          elseif c.moneyAt then
+            GameTooltip:AddLine(string.format(L["Pengar från senast inloggad: %s"], date("%d/%m %H:%M", c.moneyAt)), 0.7, 0.7, 0.7)
+          else
+            GameTooltip:AddLine(L["Inte inloggad sedan uppdateringen, pengar saknas."], 0.7, 0.7, 0.7)
+          end
+          if c.money then GameTooltip:AddLine(ns.Coins(c.money), 1, 1, 1) end
+          GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         b:SetScript("OnClick", function(self)
           local me = ns.db.chars[ns.CharKey() or ""]
           if me then
@@ -418,22 +474,54 @@ local function RefreshCharPanel()
       end
       local isMe = e.key == cur
       b.key = e.key
-      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 16, y)
-      b:SetChecked(isMe or (me and me.merge and me.merge[e.key]) or false)
+      b:ClearAllPoints(); b:SetPoint("TOPLEFT", 12, y)
+      local checked = isMe or (me and me.merge and me.merge[e.key]) or false
+      b:SetChecked(checked)
       if isMe then b:Disable() else b:Enable() end      -- du själv räknas alltid
       b.label:SetText((e.c.name or e.key) .. (isMe and (" |cff808080" .. L["(du)"] .. "|r") or ""))
-      if active then b.label:SetTextColor(1, 1, 1) else b.label:SetTextColor(0.5, 0.5, 0.5) end
-      b:Show(); b.label:Show()
+      b.money:SetText(e.c.money and ns.ShortCoins(e.c.money) or "-")
+      if active then
+        b.label:SetTextColor(1, 1, 1); b.money:SetTextColor(1, 1, 1)
+      else
+        b.label:SetTextColor(0.5, 0.5, 0.5); b.money:SetTextColor(0.5, 0.5, 0.5)
+      end
+      if active and checked and e.c.money then sum, counted = sum + e.c.money, counted + 1 end
+      b:Show(); b.label:Show(); b.money:Show()
       y = y - 22
+    end
+    -- Summan av de ibockade (bara i din egen grupp, där bockarna gäller)
+    if active and counted > 1 then
+      p.total:ClearAllPoints(); p.total:SetPoint("TOPLEFT", 16, y - 2)
+      p.total:SetText(L["Totalt ibockade"])
+      p.totalV:ClearAllPoints(); p.totalV:SetPoint("RIGHT", p.total, "LEFT", 228, 0)
+      p.totalV:SetText(ns.ShortCoins(sum))
+      p.total:SetTextColor(1, 0.82, 0); p.totalV:SetTextColor(1, 0.82, 0)
+      p.total:Show(); p.totalV:Show()
+      y = y - 18
     end
     y = y - 6
   end
 
-  p.note:ClearAllPoints()
-  p.note:SetPoint("TOPLEFT", 12, y - 2)
   p.note:SetText(L["Bockarna gäller bara den karaktär du är inloggad på. Bockade karaktärer på samma realm och faction räknas ihop i väskans tooltip. Pengar kan inte flyttas till andra realms eller den andra factionen, så de räknas aldrig ihop."])
-  p:SetHeight(-y + p.note:GetStringHeight() + 18)
+  local listH, noteH = -y, p.note:GetStringHeight()
+  local maxH = f:GetHeight()
+  local h = math.min(maxH, 32 + listH + 8 + noteH + 14)
+  p:SetHeight(h)
+  local viewH = h - 32 - noteH - 22
+  p.content:SetHeight(listH)
+  p.sf:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -18, noteH + 22)
+  local over = math.max(0, listH - viewH)
+  p.bar:SetMinMaxValues(0, over)
+  p.bar:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -6, noteH + 22)
+  if over > 0 then
+    p.bar:Show()
+    if p.bar:GetValue() > over then p.bar:SetValue(over) end
+  else
+    p.bar:SetValue(0); p.bar:Hide()
+  end
+  p.sf:SetVerticalScroll(p.bar:GetValue())
 end
+ns.RefreshCharPanel = function() pcall(RefreshCharPanel) end
 
 local function Build()
   f = CreateFrame("Frame", "SellTrendFrame", UIParent, "BasicFrameTemplateWithInset")

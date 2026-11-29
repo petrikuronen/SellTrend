@@ -29,6 +29,8 @@ Hover your **backpack** or the **money** in your bags to see what everything is 
 - **Everything else** at vendor price
 - **Ignored items** are left out (see below)
 
+Below that you see what you have sold today and since your last reset, and the money on your character.
+
 The same breakdown is shown in the SellTrend window. `/selltrend bags` lists every item with its category, count and value.
 
 ### Watch list and ignore list
@@ -45,6 +47,7 @@ AH earnings are the sale price minus the AH cut. The **deposit** you paid when p
 - New characters are added automatically when you log in. Use the **Characters** button to check which ones to add up. Their combined totals are shown on their own row in the bag tooltip.
 - The checkboxes are **per character** and none are checked by default. Your main can add up an alt without the alt adding up your main.
 - Only characters on the **same realm and faction** are added up, since money cannot be moved between them.
+- The Characters panel also shows how much **gold** each character has, with a total for the checked ones. Other characters show the amount from when you were last logged in on them.
 
 ### Tooltips
 Items you have sold show your last price, estimated price, sold/expired count and the latest AH likely price in their tooltip.
