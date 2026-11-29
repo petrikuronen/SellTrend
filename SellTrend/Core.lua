@@ -25,7 +25,7 @@ local defaults = {
   expired  = {},   -- [itemName] = { {t=, count=, unit=listpris/st eller nil}, ... }
   posted   = {},   -- [itemName] = { {t=, unit=, count=}, ... } dina senaste upplägg
   ah       = {},   -- [itemName] = { t=, min=, likely=, qty=, auctions= } senaste AH-sökningen
-  settings = { autoWatch = true, lang = "sv", chat = true },
+  settings = { autoWatch = true, lang = "sv", chat = true, minimap = false, minimapAngle = 225 },
   chars     = {},  -- ["Namn-Realm"] = { name=, realm=, faction=, seen=, merge = { ["Annan-Realm"] = true } }
                    -- merge = vilka andra karaktärer DEN HÄR karaktären räknar ihop med (egna val per karaktär)
   charStats = {},  -- ["Namn-Realm"] = { resetAt=, ah=, vendor=, day=, dayAh=, dayVendor= }
@@ -866,6 +866,76 @@ local function HookMoneyFrame(mf)
   end
 end
 
+---------------------------------------------------------------------------
+-- Rund knapp vid minikartan (av som standard). Dra den längs kanten för att
+-- flytta den; vinkeln sparas i settings.minimapAngle.
+---------------------------------------------------------------------------
+local mmButton
+local function PlaceMinimapButton()
+  if not mmButton or not Minimap then return end
+  local a = math.rad(ns.db.settings.minimapAngle or 225)
+  local r = (Minimap:GetWidth() / 2) + 5
+  mmButton:ClearAllPoints()
+  mmButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
+end
+
+local function CreateMinimapButton()
+  if mmButton or not Minimap then return mmButton end
+  local b = CreateFrame("Button", "SellTrendMinimapButton", Minimap)
+  b:SetSize(31, 31)
+  b:SetFrameStrata("MEDIUM")
+  b:SetFrameLevel(8)
+  b:RegisterForClicks("LeftButtonUp")
+  b:RegisterForDrag("LeftButton")
+  b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+  local icon = b:CreateTexture(nil, "BACKGROUND")
+  icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_02")
+  icon:SetSize(20, 20)
+  icon:SetPoint("TOPLEFT", 7, -6)
+  icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  local border = b:CreateTexture(nil, "OVERLAY")
+  border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+  border:SetSize(53, 53)
+  border:SetPoint("TOPLEFT")
+
+  b:SetScript("OnClick", function() ns.ToggleUI() end)
+  b:SetScript("OnDragStart", function(self)
+    self:SetScript("OnUpdate", function()
+      local mx, my = Minimap:GetCenter()
+      local cx, cy = GetCursorPosition()
+      local s = Minimap:GetEffectiveScale()
+      ns.db.settings.minimapAngle = math.deg(math.atan2(cy / s - my, cx / s - mx)) % 360
+      PlaceMinimapButton()
+    end)
+  end)
+  b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:SetText("|cff33ff99SellTrend|r")
+    GameTooltip:AddLine(L["Klicka för att öppna. Dra för att flytta."], 0.7, 0.7, 0.7)
+    pcall(AddBagValueLines, GameTooltip)
+  end)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  mmButton = b
+  return b
+end
+
+function ns.UpdateMinimapButton()
+  if not ns.db then return end
+  if ns.db.settings.minimap then
+    if CreateMinimapButton() then PlaceMinimapButton(); mmButton:Show() end
+  elseif mmButton then
+    mmButton:Hide()
+  end
+end
+
+function ns.SetMinimap(on)
+  ns.db.settings.minimap = on and true or false
+  ns.UpdateMinimapButton()
+  ns.Print(L["Knapp vid minikartan: "] .. (on and L["PÅ"] or L["AV"]))
+  if ns.RequestRefresh then ns.RequestRefresh() end
+end
+
 local function SetupBagHooks()
   HookBagValue(MainMenuBarBackpackButton, "Ryggsäck")
   HookMoneyFrame(ContainerFrame1MoneyFrame)
@@ -920,6 +990,7 @@ ev:SetScript("OnEvent", function(self, event, arg1)
     pcall(ns.RegisterChar)
     pcall(SetupBagHooks)
     pcall(ns.RegisterShortSlash)
+    pcall(ns.UpdateMinimapButton)
   elseif event == "MERCHANT_SHOW" then
     merchantOpen, lastMoney = true, GetMoney()
   elseif event == "MERCHANT_CLOSED" then
@@ -1002,6 +1073,8 @@ SlashCmdList.SELLTREND = function(msg)
     ns.PrintBags()
   elseif cmd == "chat" or cmd == "chatt" then
     ns.SetChat(not (ns.db.settings.chat ~= false))
+  elseif cmd == "minimap" or cmd == "minikarta" then
+    ns.SetMinimap(not ns.db.settings.minimap)
   elseif cmd == "auto" then
     ns.db.settings.autoWatch = not ns.db.settings.autoWatch
     ns.Print(L["Auto-bevakning av sålda föremål: "] .. (ns.db.settings.autoWatch and L["PÅ"] or L["AV"]))
@@ -1024,6 +1097,7 @@ SlashCmdList.SELLTREND = function(msg)
     ns.Print(L["/selltrend reset - nollställ räknaren för sålt"])
     ns.Print(L["/selltrend claim - koppla äldre försäljningar till den här karaktären"])
     ns.Print(L["/selltrend chat - växla meddelanden i chatten"])
+    ns.Print(L["/selltrend minimap - visa/dölj knappen vid minikartan"])
     ns.Print(L["/selltrend bags - lista föremålen i väskorna och vilken kategori de räknas i"])
     ns.Print(L["/selltrend lang en|sv - byt språk"])
     if SLASH_SELLTREND2 == "/sl" then ns.Print(L["/sl fungerar som genväg till /selltrend."]) end

@@ -699,6 +699,15 @@ local function Build()
     RefreshCharPanel()
   end)
 
+  -- Knapp vid minikartan av/på
+  local mm = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
+  mm:SetSize(22, 22)
+  mm:SetPoint("TOPLEFT", RIGHT_X - 2, -496)
+  local mmt = Static(Text(f, "GameFontHighlightSmall"), "Knapp vid minikartan")
+  mmt:SetPoint("LEFT", mm, "RIGHT", 2, 0)
+  mm:SetScript("OnClick", function(self) ns.SetMinimap(self:GetChecked()) end)
+  f.mmCB = mm
+
   f:SetScript("OnShow", function() ns.Refresh() end)
 
   StaticPopupDialogs["SELLTREND_DELETE"] = {
@@ -784,6 +793,7 @@ DoRefresh = function()
 
   f.autoCB:SetChecked(ns.db.settings.autoWatch)
   f.chatCB:SetChecked(ns.db.settings.chat ~= false)
+  f.mmCB:SetChecked(ns.db.settings.minimap and true or false)
 
   f.junkL:SetText(string.format(L["|cff9d9d9dGråa föremål|r (%d st)"], bag.junkCount))
   f.junkV:SetText(Money(bag.junk))

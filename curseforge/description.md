@@ -65,6 +65,7 @@ Items you have sold show your last price, estimated price, sold/expired count an
 | `/selltrend claim` | Assign older sales without a character to the character you are logged in on |
 | `/selltrend auto` | Toggle auto-watching of items you sell |
 | `/selltrend chat` | Toggle SellTrend messages in chat |
+| `/selltrend minimap` | Show or hide the round minimap button (off by default, drag it to move) |
 | `/selltrend help` | Show all commands |
 
 `/sl` works as a shortcut, unless another addon already uses it.

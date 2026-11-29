@@ -13,6 +13,9 @@ SV:
   har loggat in sedan uppdateringen.
 - Karaktärspanelen rullar om listan inte får plats, och blir aldrig högre än
   huvudfönstret.
+- Rund knapp vid minikartan (av som standard). Slå på med bocken "Knapp vid
+  minikartan" i fönstret eller /selltrend minimap. Klick öppnar fönstret, dra
+  för att flytta den längs kanten, musen över visar väskvärdet och pengarna.
 
 EN:
 - The bag tooltip shows "Money on this character" below "Sold since ...".
@@ -24,6 +27,9 @@ EN:
   since the update.
 - The Characters panel scrolls if the list does not fit, and is never taller
   than the main window.
+- Round minimap button (off by default). Turn it on with the "Minimap button"
+  checkbox in the window or /selltrend minimap. Click opens the window, drag to
+  move it along the edge, hover shows the bag value and your money.
 
 0.9.13
 -----
