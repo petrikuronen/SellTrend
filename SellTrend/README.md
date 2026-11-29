@@ -1,5 +1,7 @@
 # SellTrend
 
+CurseForge: https://www.curseforge.com/wow/addons/selltrend
+
 > **Endast WoW Forever.** Standardspråket är **svenska**. Byt till engelska med knappen
 > **SV / EN** uppe till höger i fönstret, eller `/selltrend lang en`.
 >
