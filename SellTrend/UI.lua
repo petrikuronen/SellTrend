@@ -701,8 +701,8 @@ local function Build()
 
   -- Knapp vid minikartan av/på
   local mm = CreateFrame("CheckButton", nil, f, "UICheckButtonTemplate")
-  mm:SetSize(22, 22)
-  mm:SetPoint("TOPLEFT", RIGHT_X - 2, -496)
+  mm:SetSize(20, 20)
+  mm:SetPoint("TOPLEFT", cbtn, "BOTTOMLEFT", -2, -1)   -- under Karaktärer, fritt från summaraderna
   local mmt = Static(Text(f, "GameFontHighlightSmall"), "Knapp vid minikartan")
   mmt:SetPoint("LEFT", mm, "RIGHT", 2, 0)
   mm:SetScript("OnClick", function(self) ns.SetMinimap(self:GetChecked()) end)
