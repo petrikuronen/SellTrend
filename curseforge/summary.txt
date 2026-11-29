@@ -1,0 +1,1 @@
+Tracks your auction house sales and their price trend, reads the AH to suggest a realistic price, and shows what your bags are worth. WoW Forever only.

@@ -1,87 +1,43 @@
-<!--
-  Text för CurseForge-sidan.
-  "Summary" klistras in i fältet Summary. Allt under "Description" klistras in i
-  beskrivningen (välj Markdown som format).
--->
+# CurseForge – checklista
 
-# Summary
+Projektsida: https://www.curseforge.com/wow/addons/selltrend
 
-Tracks your auction house sales and their price trend, reads the AH to suggest a realistic price, and shows what your bags are worth. WoW Forever only.
+Allt som ska klistras in ligger i mappen `curseforge\`. **Klistra in hela filen**, inget mer och inget mindre.
 
----
+## Projektinställningar
 
-# Description
-
-> **WoW Forever only.** SellTrend is made for and tested on the WoW Forever client. It will not work on retail or Classic.
->
-> **The default language is Swedish.** Switch to English with the **SV / EN** button in the top right of the SellTrend window, or type `/selltrend lang en`. Your choice is saved.
-
-## What it does
-
-SellTrend keeps a record of everything you sell on the auction house and helps you answer three questions: *what did I get for this last time, what will it sell for now, and what are my bags worth?*
-
-### Sales history and price trend
-- Every **"Auction successful"** mail is logged when you open your mailbox: item, count, price per item and what you received after the AH cut.
-- **Expired auctions** are logged too, so you can see how often an item actually sells.
-- Click an item to see a **price graph** of your sales (yellow) and expired listings (red). Hover a point for date, price and amount.
-- The **estimated price** is the median of your last 5 sales, and the **trend** shows how your latest sale compares to the ones before.
-- If something sells while you are online, SellTrend records the exact time from the chat notice. Sales that happened while you were offline get the time you collected the mail, marked with **~**.
-
-### AH analysis
-Search the auction house and click an item. A panel next to the AH window shows:
-- **Lowest/ea**: the cheapest buyout.
-- **Likely/ea**: the price where the cheapest 20 % of all listed items have been passed. A few cheap listings will not drag the price down. With fewer than 5 items listed, the lowest price is used.
-- **Your last / your median**: your own sales, and how much the likely AH price differs from them.
-- How often the item has expired for you, and a warning if your last expired listing was above today's likely price.
-
-Your own auctions are not counted as competition.
-
-### Bag value
-Hover your **backpack** or the **money** in your bags to see what everything is worth:
-- **Gray items** at vendor price
-- **Watched items** at estimated AH price, after the 5 % cut
-- **Everything else** at vendor price
-- **Ignored items** are left out (see below)
-
-The same breakdown is shown in the SellTrend window. `/selltrend bags` lists every item with its category, count and value.
-
-### Watch list and ignore list
-- **Watch** the items you usually sell: drop them into the slot in the window, or **Alt-click** them in the AH, your bags or a chat link. They are valued at their estimated AH price.
-- **Ignore** what you are not going to sell, like your mana drinks, skinning knife or swap gear: hold **Ctrl** while dropping or Alt-clicking. Ignored items are not counted in the bag value.
-
-### Sold today and since reset
-The bottom of the window shows what you have earned **today** and **since your last reset**, split into AH and vendor. Press **Reset** before a farming session to see what it was worth.
-
-AH earnings are the sale price minus the AH cut. The **deposit** you paid when posting comes back in the same mail, but it is not counted as earnings, since it was your own money. That is why WoW's "You gained" message can be higher than SellTrend's total. The chat line for each sale shows the deposit separately, for example `received 21s 71c (+1s 20c deposit back)`.
-
-### Tooltips
-Items you have sold show your last price, estimated price, sold/expired count and the latest AH likely price in their tooltip.
-
-## Commands
-
-| Command | What it does |
+| Fält på CurseForge | Värde |
 |---|---|
-| `/selltrend` | Open or close the window (also in the addon menu by the minimap) |
-| `/selltrend lang en` / `sv` | Switch language between English and Swedish |
-| `/selltrend add [item]` / `del [item]` | Watch / stop watching an item |
-| `/selltrend ignore [item]` / `unignore [item]` | Ignore / include an item in the bag value |
-| `/selltrend bags` | List the items in your bags and which category they count in |
-| `/selltrend reset` | Reset the "sold since" counter |
-| `/selltrend auto` | Toggle auto-watching of items you sell |
-| `/selltrend chat` | Toggle SellTrend messages in chat |
-| `/selltrend help` | Show all commands |
+| **Summary** | Hela `curseforge\summary.txt` (en rad, inget "Forever only -" framför) |
+| **Description** | Välj format **Markdown**, klistra sedan in hela `curseforge\description.md` |
+| **License** | **MIT** (inte "All Rights Reserved") |
+| **Logo / Avatar** | `logo\logo-400.png` |
+| **Flavor / Game version** | Forever, 1.60.1 |
+| **Categories** | Auction & Economy, Bags & Inventory |
 
-`/sl` works as a shortcut, unless another addon already uses it.
+## Bilder (Gallery)
 
-## Good to know
-- Sales are read from your mail, so they are logged when you **open the mailbox**. Sales from before you installed SellTrend are only picked up if the mail is still there.
-- Vendor sales are counted as money gained while a vendor window is open. Buybacks are not subtracted.
-- Returned deposits are not counted as earnings, and deposits lost on expired auctions are not subtracted.
-- Items without any sales or AH search are valued at vendor price until SellTrend has a price for them.
-- The AH analysis is more accurate if all auctions for the item are loaded. Scroll down the list if the panel says not all are loaded.
+Ladda upp i den här ordningen:
+1. `screenshots\01-main-window.png`
+2. `screenshots\04-ah-analysis.png`
+3. `screenshots\03-bag-tooltip.png`
+4. `screenshots\05-item-tooltip.png`
+5. `screenshots\02-ignored-items.png`
 
-## Feedback
-Found a bug or have an idea? Leave a comment with a screenshot of any red error text, and tell me which language your WoW client uses.
+## Ny fil (Files → Upload File)
 
-## License
-MIT
+| Fält | Värde |
+|---|---|
+| **File** | Den nyaste i `releases\`, t.ex. `SellTrend-0.9.10.zip` |
+| **Display name** | `SellTrend 0.9.10` |
+| **Release type** | **Beta** (Alpha döljs på sidan och i appen) |
+| **Game version** | Forever 1.60.1 |
+| **Changelog** | De engelska raderna ("EN:") för versionen ur `ÄNDRINGAR - CHANGELOG.txt` |
+
+## Kontrollera efteråt
+
+Öppna projektsidan i ett privat webbläsarfönster:
+- Beskrivningen visar rubriker och fetstil, inga `#` eller `**`.
+- Ingen extra rubrik "Description" överst.
+- License visar **MIT**.
+- Under **Files** syns den nya versionen utan att "Show alpha files" är ikryssat.
