@@ -17,6 +17,8 @@ SV:
   visar sessionens tid, sålt, hur mycket väskvärdet har ökat, summan och guld
   per timme. Samma sak visas kort i väskans tooltip. Tiden räknas bara medan
   du är inloggad. Håll musen över raden för förklaring.
+- AH-panelen visar också "Förväntat på AH" och "Sälj till handlare" eller
+  "AH lönar sig bättre".
 - Fönstret är 44 pixlar högre för att få plats.
 
 EN:
@@ -32,6 +34,8 @@ EN:
   shows the session time, sold, how much the bag value has grown, the sum and
   gold per hour. A short version is shown in the bag tooltip. Time only counts
   while you are logged in. Hover the row for an explanation.
+- The AH panel also shows "Expected on AH" and "Sell to vendor" or
+  "AH pays better".
 - The window is 44 pixels taller to make room.
 
 0.9.14

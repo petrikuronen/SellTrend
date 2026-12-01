@@ -19,6 +19,7 @@ Search the auction house and click an item. A panel next to the AH window shows:
 - **Likely/ea**: the price where the cheapest 20 % of all listed items have been passed. A few cheap listings will not drag the price down. With fewer than 5 items listed, the lowest price is used.
 - **Your last / your median**: your own sales, and how much the likely AH price differs from them.
 - How often the item has expired for you, and a warning if your last expired listing was above today's likely price.
+- Whether the item pays better on the AH or at a vendor (see *AH or vendor?* below).
 
 Your own auctions are not counted as competition.
 

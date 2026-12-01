@@ -952,6 +952,7 @@ local function AddBagValueLines(tt)
   end
   local ses = ns.Session(v)
   if ses then
+    tt:AddLine(" ")
     tt:AddDoubleLine(string.format(L["Session %s"], ns.Duration(ses.secs)),
       ns.SignedCoins(ses.sum) .. (ses.perHour and ("  (" .. ns.SignedCoins(ses.perHour) .. L["/h"] .. ")") or ""),
       0.4, 0.8, 1, 1, 1, 1)

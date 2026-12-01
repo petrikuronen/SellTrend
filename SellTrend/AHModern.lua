@@ -156,6 +156,15 @@ local function Render()
       out[#out + 1] = "|cffff9933" .. L["Senaste utgångna låg över troligt pris nu."] .. "|r"
     end
   end
+  local v = ns.Verdict and ns.Verdict(g.name, current and current.id)
+  if v then
+    out[#out + 1] = string.format(L["Förväntat på AH (st), säljs %d av %d"], v.sold, v.n) .. ": " .. ns.SignedCoins(v.expected)
+    if v.vendorBetter then
+      out[#out + 1] = "|cffff9933" .. L["Sälj till handlare"] .. ": " .. Money(v.vendor) .. "|r"
+    else
+      out[#out + 1] = "|cff40ff40" .. L["AH lönar sig bättre än handlare"] .. "|r |cffaaaaaa(" .. Money(v.vendor) .. ")|r"
+    end
+  end
   if not g.full then
     out[#out + 1] = " "
     out[#out + 1] = "|cffff9933" .. L["Alla auktioner är inte inladdade - scrolla ner\ni listan för en säkrare analys."] .. "|r"

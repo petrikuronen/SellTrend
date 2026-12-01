@@ -64,7 +64,7 @@ WoW-addon som loggar dina AH-försäljningar och visar:
 
 SellTrend räknar ut vad ett föremål **förväntas** ge på AH: priset efter 5 % avgift, gånger hur ofta det faktiskt
 säljs för dig (dina senaste 10 upplägg), minus depositionen du förlorar varje gång det går ut. Föremålets tooltip
-visar då **Sälj till handlare** eller **AH lönar sig bättre**. Bevakade föremål som lönar sig bättre hos handlaren
+och AH-panelen visar då **Sälj till handlare** eller **AH lönar sig bättre**. Bevakade föremål som lönar sig bättre hos handlaren
 får ett orange **V** i listan och räknas till handlarpris i väskvärdet. Det krävs minst 3 upplägg för en bedömning.
 
 ## Farm-session
