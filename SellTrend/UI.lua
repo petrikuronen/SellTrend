@@ -2,7 +2,7 @@
 
 local ADDON, ns = ...
 
-local W, H      = 820, 548
+local W, H      = 820, 592
 local PANEL_W   = 390
 local LIST_W    = PANEL_W - 26   -- plats för scrollbaren
 local ROW_H     = 20
@@ -653,15 +653,32 @@ local function Build()
   local div2 = f:CreateTexture(nil, "ARTWORK")
   div2:SetColorTexture(1, 1, 1, 0.25)
   div2:SetHeight(1)
-  div2:SetPoint("TOPLEFT", LEFT_X, -484)
-  div2:SetPoint("TOPRIGHT", -16, -484)
+  div2:SetPoint("TOPLEFT", LEFT_X, -506)
+  div2:SetPoint("TOPRIGHT", -16, -506)
   f.sinceL = Text(f, "GameFontNormal")
-  f.sinceL:SetPoint("TOPLEFT", LEFT_X, -494)
+  f.sinceL:SetPoint("TOPLEFT", LEFT_X, -516)
   f.todayL = Text(f, "GameFontNormal")
-  f.todayL:SetPoint("TOPLEFT", LEFT_X, -516)
+  f.todayL:SetPoint("TOPLEFT", LEFT_X, -538)
+  -- Farm-session (startar när du trycker Nollställ)
+  f.sessL = Text(f, "GameFontNormal")
+  f.sessL:SetPoint("TOPLEFT", LEFT_X, -560)
+  local sh = CreateFrame("Frame", nil, f)
+  sh:SetPoint("TOPLEFT", f.sessL, "TOPLEFT", 0, 2)
+  sh:SetPoint("BOTTOMRIGHT", f.sessL, "BOTTOMRIGHT", 0, -2)
+  sh:EnableMouse(true)
+  sh:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(L["Farm-session"])
+    GameTooltip:AddLine(L["Startar när du trycker Nollställ. Räknar det du har sålt plus hur mycket väskvärdet har ökat, och delar med tiden du har varit inloggad."], 1, 1, 1, true)
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(L["Väskvärdet sjunker om du köper saker, lägger något i banken, gör av med mana o.d. eller lägger upp på AH (tills det säljs). Då blir timvärdet för lågt."], 0.7, 0.7, 0.7, true)
+    GameTooltip:Show()
+  end)
+  sh:SetScript("OnLeave", GameTooltip_Hide)
+  f.sessHit = sh
   local rb = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   rb:SetSize(100, 22)
-  rb:SetPoint("TOPRIGHT", f, "TOPRIGHT", -16, -496)
+  rb:SetPoint("TOPRIGHT", f, "TOPRIGHT", -16, -518)
   Static(rb, "Nollställ")
   rb:SetScript("OnClick", function() ns.ResetStats() end)
 
@@ -676,6 +693,10 @@ local function Build()
   end)
 
   f:SetScript("OnShow", function() ns.Refresh() end)
+  -- Sessionstiden tickar: uppdatera var 30:e sekund medan fönstret är öppet
+  if C_Timer and C_Timer.NewTicker then
+    C_Timer.NewTicker(30, function() if f and f:IsShown() then ns.Refresh() end end)
+  end
 
   StaticPopupDialogs["SELLTREND_DELETE"] = {
     text = L["Radera all försäljningshistorik för %s?"],
@@ -744,6 +765,7 @@ DoRefresh = function()
     f.modeBtn:SetText(string.format(L["Ignorerade (%d)"], nIgnored))
     local wrows = ns.BuildWatchRows(bag.counts)
     FillList(f.watch, wrows, function(row, d)
+      if d.vendorBetter then row.name:SetText(d.name .. " |cffff9933V|r") end
       row.c1:SetText(d.fromAH and ("|cffaaaaaa*|r" .. Money(d.est)) or Money(d.est))
       row.c2:SetText(d.count > 0 and Money(d.value) or "|cff808080-|r")
       row.c3:SetText(d.count > 0 and d.count or "|cff8080800|r")
@@ -760,6 +782,7 @@ DoRefresh = function()
   f.totV:SetText(Money(bag.total))
   f.note:SetText(string.format(L["AH-värde efter 5%% avgift = median av de %d senaste försäljningarna. * = AH-pris (ingen egen försäljning än). Bevakade utan prisdata räknas som handlarpris."],
     ns.ESTIMATE_SAMPLES) ..
+    L["  |cffff9933V|r = går ut för ofta, lönar sig bättre hos handlaren och räknas till handlarpris."] ..
     (bag.ignoredCount > 0 and ("  " .. string.format(L["%d st ignorerade räknas inte."], bag.ignoredCount)) or "") ..
     (bag.pending and L["  (Laddar föremålsdata...)"] or ""))
 
@@ -768,6 +791,15 @@ DoRefresh = function()
     date("%d/%m %H:%M", s.resetAt), Money(s.ah), Money(s.vendor), Money(s.ah + s.vendor)))
   f.todayL:SetText(string.format(L["Sålt idag:  |cffffffffAH %s   Handlare %s|r   =  %s"],
     Money(s.dayAh), Money(s.dayVendor), Money(s.dayAh + s.dayVendor)))
+  local ses = ns.Session(bag)
+  if ses then
+    f.sessL:SetText(string.format(L["Session %s:  |cffffffffsålt %s  +  väskvärde %s|r  =  %s   %s"],
+      ns.Duration(ses.secs), Money(ses.sold), (ses.delta >= 0 and "+" or "") .. ns.SignedCoins(ses.delta),
+      ns.SignedCoins(ses.sum),
+      ses.perHour and ("|cff66ccff(" .. ns.SignedCoins(ses.perHour) .. L["/h"] .. ")|r") or ("|cff808080" .. L["(timvärde efter 5 min)"] .. "|r")))
+  else
+    f.sessL:SetText("|cff808080" .. L["Tryck Nollställ för att starta en farm-session med guld per timme."] .. "|r")
+  end
 
   DrawGraph(selectedName)
   RefreshCharPanel()

@@ -199,19 +199,39 @@ local function PostedName(loc)
   return name
 end
 
+-- Deposition per styck för upplägget (nil om klienten inte kan räkna ut den)
+local function DepositPer(total, quantity)
+  if type(total) ~= "number" or total <= 0 then return nil end
+  return total / math.max(1, quantity or 1)
+end
+
 if AH.PostCommodity then
-  hooksecurefunc(AH, "PostCommodity", function(loc, _, quantity, unitPrice)
+  hooksecurefunc(AH, "PostCommodity", function(loc, duration, quantity, unitPrice)
     pcall(function()
       local n = PostedName(loc)
-      if n and unitPrice and unitPrice > 0 then ns.RecordPost(n, unitPrice, quantity or 1) end
+      if n and unitPrice and unitPrice > 0 then
+        local dep
+        if AH.CalculateCommodityDeposit and C_Item and C_Item.GetItemID then
+          local ok, d = pcall(AH.CalculateCommodityDeposit, C_Item.GetItemID(loc), duration, quantity or 1)
+          dep = ok and DepositPer(d, quantity) or nil
+        end
+        ns.RecordPost(n, unitPrice, quantity or 1, dep)
+      end
     end)
   end)
 end
 if AH.PostItem then
-  hooksecurefunc(AH, "PostItem", function(loc, _, quantity, _, buyout)
+  hooksecurefunc(AH, "PostItem", function(loc, duration, quantity, _, buyout)
     pcall(function()
       local n = PostedName(loc)
-      if n and buyout and buyout > 0 then ns.RecordPost(n, buyout, quantity or 1) end
+      if n and buyout and buyout > 0 then
+        local dep
+        if AH.CalculateItemDeposit then
+          local ok, d = pcall(AH.CalculateItemDeposit, loc, duration, quantity or 1)
+          dep = ok and DepositPer(d, quantity) or nil
+        end
+        ns.RecordPost(n, buyout, quantity or 1, dep)
+      end
     end)
   end)
 end

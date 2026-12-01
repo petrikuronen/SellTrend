@@ -1,6 +1,39 @@
 SellTrend - ändringar / changelog
 =================================
 
+0.9.15
+-----
+SV:
+- AH eller handlare? SellTrend räknar ut vad ett föremål förväntas ge på AH:
+  pris efter 5 %, gånger hur ofta det säljs (dina senaste 10 upplägg), minus
+  depositionen du förlorar när det går ut. Föremålets tooltip visar
+  "Förväntat på AH" och "Sälj till handlare" eller "AH lönar sig bättre".
+  Kräver minst 3 upplägg av föremålet.
+- Bevakade föremål som lönar sig bättre hos handlaren får ett orange V i listan
+  och räknas till handlarpris i väskvärdet.
+- Depositionen sparas nu när du lägger upp och när en försäljning kommer.
+  Saknas den gissas 30 % av handlarpriset.
+- Farm-session: Nollställ startar en session. En ny rad längst ner i fönstret
+  visar sessionens tid, sålt, hur mycket väskvärdet har ökat, summan och guld
+  per timme. Samma sak visas kort i väskans tooltip. Tiden räknas bara medan
+  du är inloggad. Håll musen över raden för förklaring.
+- Fönstret är 44 pixlar högre för att få plats.
+
+EN:
+- AH or vendor? SellTrend works out what an item is expected to give on the AH:
+  price after 5 %, times how often it sells (your last 10 listings), minus the
+  deposit you lose when it expires. The item tooltip shows "Expected on AH"
+  and "Sell to vendor" or "AH pays better". Needs at least 3 listings of the item.
+- Watched items that pay better at a vendor get an orange V in the list and
+  count at vendor price in the bag value.
+- The deposit is now saved when you post and when a sale comes in. If it is
+  missing, 30 % of the vendor price is assumed.
+- Farm session: Reset starts a session. A new row at the bottom of the window
+  shows the session time, sold, how much the bag value has grown, the sum and
+  gold per hour. A short version is shown in the bag tooltip. Time only counts
+  while you are logged in. Hover the row for an explanation.
+- The window is 44 pixels taller to make room.
+
 0.9.14
 -----
 SV:

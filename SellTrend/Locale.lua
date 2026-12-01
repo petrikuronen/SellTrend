@@ -122,6 +122,24 @@ local EN = {
   ["Knapp vid minikartan: "] = "Minimap button: ",
   ["Klicka för att öppna. Dra för att flytta."] = "Click to open. Drag to move.",
   ["Inställningar"] = "Settings",
+  ["Förväntat på AH (st), säljs %d av %d"] = "Expected on AH (ea), sells %d of %d",
+  ["Sälj till handlare"] = "Sell to vendor",
+  ["AH lönar sig bättre än handlare"] = "AH pays better than vendor",
+  ["  |cffff9933V|r = går ut för ofta, lönar sig bättre hos handlaren och räknas till handlarpris."] =
+    "  |cffff9933V|r = expires too often, pays better at a vendor and counts at vendor price.",
+  ["Räknaren är nollställd. En ny farm-session har startat."] = "Counter reset. A new farm session has started.",
+  ["Session %s"] = "Session %s",
+  ["/h"] = "/h",
+  ["Farm-session"] = "Farm session",
+  ["Session %s:  |cffffffffsålt %s  +  väskvärde %s|r  =  %s   %s"] =
+    "Session %s:  |cffffffffsold %s  +  bag value %s|r  =  %s   %s",
+  ["(timvärde efter 5 min)"] = "(per hour after 5 min)",
+  ["Tryck Nollställ för att starta en farm-session med guld per timme."] =
+    "Press Reset to start a farm session with gold per hour.",
+  ["Startar när du trycker Nollställ. Räknar det du har sålt plus hur mycket väskvärdet har ökat, och delar med tiden du har varit inloggad."] =
+    "Starts when you press Reset. Adds up what you have sold plus how much your bag value has grown, and divides by the time you have been logged in.",
+  ["Väskvärdet sjunker om du köper saker, lägger något i banken, gör av med mana o.d. eller lägger upp på AH (tills det säljs). Då blir timvärdet för lågt."] =
+    "The bag value drops if you buy things, put something in the bank, use up mana and the like, or post on the AH (until it sells). The hourly rate will then be too low.",
   ["Språk"] = "Language",
   ["Allmänt"] = "General",
   ["Version "] = "Version ",

@@ -60,6 +60,20 @@ WoW-addon som loggar dina AH-försäljningar och visar:
   bevakade föremål till uppskattat AH-pris, totalt värde, och vad du sålt idag.
 - Handlarförsäljning räknas som pengar som ökar medan en handlare är öppen. Köper du tillbaka något räknas det inte bort.
 
+## AH eller handlare?
+
+SellTrend räknar ut vad ett föremål **förväntas** ge på AH: priset efter 5 % avgift, gånger hur ofta det faktiskt
+säljs för dig (dina senaste 10 upplägg), minus depositionen du förlorar varje gång det går ut. Föremålets tooltip
+visar då **Sälj till handlare** eller **AH lönar sig bättre**. Bevakade föremål som lönar sig bättre hos handlaren
+får ett orange **V** i listan och räknas till handlarpris i väskvärdet. Det krävs minst 3 upplägg för en bedömning.
+
+## Farm-session
+
+Tryck **Nollställ** innan du börjar farma. Den nedersta raden i fönstret visar sedan sessionens tid, vad du har sålt,
+hur mycket väskvärdet har ökat, summan och **guld per timme**. En kort version visas i väskans tooltip. Tiden räknas
+bara medan du är inloggad. Väskvärdet sjunker om du köper saker, lägger något i banken, gör av med förbrukningsvaror
+eller lägger upp på AH (tills det säljs), så timvärdet kan bli något för lågt.
+
 ## Flera karaktärer
 
 - Varje försäljning sparas med vilken karaktär som sålde den. Historiken och "sålt idag / sedan nollställning"

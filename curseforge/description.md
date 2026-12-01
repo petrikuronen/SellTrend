@@ -37,6 +37,16 @@ The same breakdown is shown in the SellTrend window. `/selltrend bags` lists eve
 - **Watch** the items you usually sell: drop them into the slot in the window, or **Alt-click** them in the AH, your bags or a chat link. They are valued at their estimated AH price.
 - **Ignore** what you are not going to sell, like your mana drinks, skinning knife or swap gear: hold **Ctrl** while dropping or Alt-clicking. Ignored items are not counted in the bag value.
 
+### AH or vendor?
+Not everything is worth posting. SellTrend works out what an item is **expected** to give on the AH: the price after the 5 % cut, times how often it actually sells for you (your last 10 listings), minus the deposit you lose each time it expires. The item tooltip then says **Sell to vendor** or **AH pays better**.
+
+Watched items that pay better at a vendor get an orange **V** in the watch list and are counted at vendor price in the bag value. An item needs at least 3 listings before SellTrend gives a verdict.
+
+### Farm session
+Press **Reset** before you start farming. The bottom row of the window then shows the session time, what you have sold, how much your bag value has grown, the total and **gold per hour**. A short version is shown in the bag tooltip. Time only counts while you are logged in.
+
+The bag value drops if you buy things, bank items, use up consumables or post on the AH (until it sells), so the hourly rate can be on the low side.
+
 ### Sold today and since reset
 The bottom of the window shows what you have earned **today** and **since your last reset**, split into AH and vendor. Press **Reset** before a farming session to see what it was worth.
 

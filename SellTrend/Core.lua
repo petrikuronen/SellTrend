@@ -46,6 +46,20 @@ function ns.Coins(c)
   return table.concat(parts, " ")
 end
 
+-- Som Coins men med minustecken för negativa belopp
+function ns.SignedCoins(c)
+  c = math.floor((tonumber(c) or 0) + 0.5)
+  if c < 0 then return "-" .. ns.Coins(-c) end
+  return ns.Coins(c)
+end
+
+-- 1h 12m / 12m
+function ns.Duration(secs)
+  local m = math.floor((secs or 0) / 60)
+  if m >= 60 then return string.format("%dh %dm", math.floor(m / 60), m % 60) end
+  return m .. "m"
+end
+
 -- Kortare form för stora belopp: under 10g allt, under 1000g guld+silver, annars bara guld
 local function Thousands(n)
   local s = tostring(n)
@@ -209,10 +223,47 @@ function ns.AddEarning(kind, amount)
   if ns.RequestRefresh then ns.RequestRefresh() end
 end
 
+---------------------------------------------------------------------------
+-- Farm-session: Nollställ startar en session. Väskvärdet sparas, och tiden
+-- räknas bara medan du är inloggad (s.online + tiden sedan inloggning).
+---------------------------------------------------------------------------
+local sessionMark   -- GetTime() när tiden senast lades till i s.online
+
+local function AddOnlineTime()
+  if not sessionMark or not ns.db then return end
+  local s = ns.Stats()
+  local now = GetTime()
+  if s.resetBag then s.online = (s.online or 0) + (now - sessionMark) end
+  sessionMark = now
+end
+ns.AddOnlineTime = AddOnlineTime
+
+function ns.StartSessionClock() sessionMark = GetTime() end
+
+-- bag = ns.BagValue() om den redan är uträknad
+function ns.Session(bag)
+  if not ns.db then return nil end
+  local s = ns.Stats()
+  if not s.resetBag then return nil end
+  local secs = (s.online or 0) + (sessionMark and (GetTime() - sessionMark) or 0)
+  bag = bag or ns.BagValue()
+  local delta = bag.total - s.resetBag
+  local sold = s.ah + s.vendor
+  local sum = sold + delta
+  return {
+    secs = secs, sold = sold, delta = delta, sum = sum,
+    perHour = (secs >= 300) and (sum / secs * 3600) or nil,   -- först efter 5 minuter
+  }
+end
+
 function ns.ResetStats()
   local s = ns.Stats()
   s.ah, s.vendor, s.resetAt = 0, 0, time()
-  ns.Print(L["Räknaren är nollställd."])
+  local bag = ns.BagValue()
+  s.resetBag = bag.total
+  s.online = 0
+  sessionMark = GetTime()
+  ns.Print(L["Räknaren är nollställd. En ny farm-session har startat."])
   if ns.RequestRefresh then ns.RequestRefresh() end
 end
 
@@ -402,21 +453,68 @@ local function EventTime(kind, name, daysLeft, now)
 end
 
 -- Sparas när du lägger upp en auktion (se AH.lua)
-function ns.RecordPost(name, unit, count)
+-- dep = deposition per styck (om AH:t kunde räkna ut den när du lade upp)
+function ns.RecordPost(name, unit, count, dep)
   if not ns.db or not name or not unit or unit <= 0 then return end
   local list = ns.db.posted[name] or {}
   ns.db.posted[name] = list
-  list[#list + 1] = { t = time(), unit = unit, count = count }
+  list[#list + 1] = { t = time(), unit = unit, count = count, dep = dep }
   while #list > 30 do table.remove(list, 1) end
 end
 
-local function PostedPriceBefore(name, t)
+-- Listpris och deposition för det senaste upplägget före tiden t
+local function PostedBefore(name, t)
   local list = ns.db.posted[name]
   if not list or #list == 0 then return nil end
   for i = #list, 1, -1 do
-    if list[i].t <= t + 300 then return list[i].unit end
+    if list[i].t <= t + 300 then return list[i].unit, list[i].dep end
   end
   return nil
+end
+
+-- Deposition per styck: median av de senast kända (från brev och upplägg).
+-- Saknas det helt gissas 30 % av handlarpriset (ungefär 24 timmar), och guess = true.
+function ns.DepositEstimate(name, id)
+  local vals = {}
+  local srcs = { ns.db.sales[name] or {}, ns.db.expired[name] or {}, ns.db.posted[name] or {} }
+  for _, tbl in ipairs(srcs) do
+    for i = #tbl, math.max(1, #tbl - 9), -1 do
+      if tbl[i].dep and tbl[i].dep > 0 then vals[#vals + 1] = tbl[i].dep end
+    end
+  end
+  if #vals > 0 then return Median(vals), false end
+  local sell = id and select(11, GetItemInfo(id))
+  return (sell or 0) * 0.30, true
+end
+
+-- Lönar det sig att lägga upp på AH, eller att sälja till handlaren?
+-- Förväntat på AH/st = andel sålda × pris efter avgift − andel utgångna × förlorad deposition.
+-- Bygger på dina senaste 10 upplägg (sålda + utgångna); färre än 3 = ingen bedömning.
+ns.VERDICT_SAMPLES, ns.VERDICT_MIN = 10, 3
+function ns.Verdict(name, id)
+  if not name or not ns.db then return nil end
+  local ev = {}
+  for _, x in ipairs(ns.db.sales[name] or {}) do ev[#ev + 1] = { t = x.t, sold = true } end
+  for _, x in ipairs(ns.db.expired[name] or {}) do ev[#ev + 1] = { t = x.t } end
+  if #ev < ns.VERDICT_MIN then return nil end
+  table.sort(ev, function(a, b) return a.t < b.t end)
+  local n, sold = 0, 0
+  for i = #ev, math.max(1, #ev - ns.VERDICT_SAMPLES + 1), -1 do
+    n = n + 1
+    if ev[i].sold then sold = sold + 1 end
+  end
+  local est = ns.Estimate(name)
+  if not est and ns.db.ah[name] and ns.db.ah[name].likely then est = ns.db.ah[name].likely end
+  if not est then return nil end
+  id = id or ns.ItemIDFromName(name)
+  local sell = (id and select(11, GetItemInfo(id))) or 0
+  local dep, guess = ns.DepositEstimate(name, id)
+  local p = sold / n
+  local expected = p * est * (1 - ns.AH_CUT) - (1 - p) * dep
+  return {
+    expected = expected, vendor = sell, sold = sold, n = n, dep = dep, depGuess = guess,
+    vendorBetter = sell > 0 and expected < sell,
+  }
 end
 
 function ns.SellThrough(name)
@@ -508,7 +606,8 @@ function ns.ScanInbox()
         for j = 1, new do
           local t, approx = EventTime("sold", g.name, g.days[j], now)
           list[#list + 1] = { t = t, approx = approx or nil, unit = g.gross / g.count, c = ns.CharKey(),
-                              count = g.count, gross = g.gross, net = g.net }
+                              count = g.count, gross = g.gross, net = g.net,
+                              dep = (g.deposit > 0) and (g.deposit / g.count) or nil }
         end
         table.sort(list, function(a, b) return a.t < b.t end)
         sold = sold + new
@@ -524,7 +623,8 @@ function ns.ScanInbox()
         db.expired[g.name] = list
         for j = 1, new do
           local t, approx = EventTime("exp", g.name, g.days[j], now)
-          list[#list + 1] = { t = t, approx = approx or nil, count = g.count, unit = PostedPriceBefore(g.name, t),
+          local unit, dep = PostedBefore(g.name, t)
+          list[#list + 1] = { t = t, approx = approx or nil, count = g.count, unit = unit, dep = dep,
                               c = ns.CharKey() }
         end
         table.sort(list, function(a, b) return a.t < b.t end)
@@ -613,7 +713,12 @@ function ns.Classify(id, a)
   sell = (a.noValue and 0) or sell or 0
   if quality == 0 then return "junk", sell * a.n, name end
   local est = ns.WatchEstimate(id, name)
-  if est then return "ah", math.floor(est * a.n * (1 - ns.AH_CUT)), name end
+  if est then
+    -- bevakat, men handlaren lönar sig bättre (för ofta utgånget): räkna handlarpris
+    local v = ns.Verdict(name, id)
+    if v and v.vendorBetter then return "vendor", sell * a.n, name end
+    return "ah", math.floor(est * a.n * (1 - ns.AH_CUT)), name
+  end
   return "vendor", sell * a.n, name
 end
 
@@ -667,7 +772,7 @@ end
 function ns.BuildWatchRows(counts)
   local rows, total = {}, 0
   for id in pairs(ns.db.watch) do
-    local name, _, _, _, _, _, _, _, _, icon = GetItemInfo(id)
+    local name, _, _, _, _, _, _, _, _, icon, sell = GetItemInfo(id)
     if name then ns.db.ids[name] = id end
     local cnt = counts[id] or 0
     local est = name and ns.Estimate(name)
@@ -677,9 +782,13 @@ function ns.BuildWatchRows(counts)
       fromAH = true
     end
     local value = est and math.floor(est * cnt * (1 - ns.AH_CUT)) or 0
+    local v = est and ns.Verdict(name, id)
+    local vendorBetter = v and v.vendorBetter or false
+    if vendorBetter then value = (sell or 0) * cnt end   -- samma som i väskvärdet
     total = total + value
     rows[#rows + 1] = {
       id = id, name = name or ("item:" .. id), count = cnt, est = est, value = value, fromAH = fromAH,
+      vendorBetter = vendorBetter,
       icon = icon or select(5, GetItemInfoInstant(id)),
     }
   end
@@ -775,6 +884,17 @@ local function AddSaleLines(tt)
   if hasExp and e[#e].unit then
     tt:AddDoubleLine(L["Senast utgången, listad för (st)"], ns.Coins(math.floor(e[#e].unit + 0.5)), 1, 0.5, 0.5, 1, 1, 1)
   end
+  -- AH eller handlare? (räknar med risken att det går ut och depositionen du då förlorar)
+  local v = ns.Verdict(name, lid)
+  if v and v.vendor > 0 then
+    tt:AddDoubleLine(string.format(L["Förväntat på AH (st), säljs %d av %d"], v.sold, v.n),
+      ns.SignedCoins(v.expected), 0.7, 0.7, 0.7, 1, 1, 1)
+    if v.vendorBetter then
+      tt:AddDoubleLine("|cffff9933" .. L["Sälj till handlare"] .. "|r", ns.Coins(v.vendor), 1, 0.6, 0.2, 1, 0.6, 0.2)
+    else
+      tt:AddDoubleLine("|cff40ff40" .. L["AH lönar sig bättre än handlare"] .. "|r", ns.Coins(v.vendor), 0.25, 1, 0.25, 0.7, 0.7, 0.7)
+    end
+  end
   if ah then
     tt:AddDoubleLine(L["AH troligt (st), "] .. date("%d/%m %H:%M", ah.t),
       ns.Coins(math.floor(ah.likely + 0.5)), 1, 1, 1, 1, 1, 1)
@@ -829,6 +949,12 @@ local function AddBagValueLines(tt)
   tt:AddDoubleLine(L["Sålt sedan "] .. date("%d/%m %H:%M", s.resetAt), ns.Coins(s.ah + s.vendor), 0.7, 0.7, 0.7, 1, 1, 1)
   if GetMoney then
     tt:AddDoubleLine(L["Pengar på karaktären"], ns.Coins(GetMoney()), 1, 0.82, 0, 1, 1, 1)
+  end
+  local ses = ns.Session(v)
+  if ses then
+    tt:AddDoubleLine(string.format(L["Session %s"], ns.Duration(ses.secs)),
+      ns.SignedCoins(ses.sum) .. (ses.perHour and ("  (" .. ns.SignedCoins(ses.perHour) .. L["/h"] .. ")") or ""),
+      0.4, 0.8, 1, 1, 1, 1)
   end
   -- Bockade karaktärer på samma realm och faction (bara om det är fler än du)
   local n, day, since, label = ns.GroupTotals()
@@ -985,15 +1111,19 @@ ev:SetScript("OnEvent", function(self, event, arg1)
     self:RegisterEvent("MERCHANT_SHOW")
     self:RegisterEvent("MERCHANT_CLOSED")
     self:RegisterEvent("PLAYER_MONEY")
+    self:RegisterEvent("PLAYER_LOGOUT")     -- spara sessionstiden (även vid /reload)
     self:RegisterEvent("CHAT_MSG_SYSTEM")   -- "A buyer has been found..." = exakt försäljningstid
     self:UnregisterEvent("ADDON_LOADED")
   elseif event == "CHAT_MSG_SYSTEM" then
     pcall(ns.OnSystemMessage, arg1)
   elseif event == "PLAYER_LOGIN" then
     pcall(ns.RegisterChar)
+    ns.StartSessionClock()
     pcall(SetupBagHooks)
     pcall(ns.RegisterShortSlash)
     pcall(ns.UpdateMinimapButton)
+  elseif event == "PLAYER_LOGOUT" then
+    pcall(ns.AddOnlineTime)
   elseif event == "MERCHANT_SHOW" then
     merchantOpen, lastMoney = true, GetMoney()
   elseif event == "MERCHANT_CLOSED" then
