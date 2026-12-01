@@ -887,6 +887,7 @@ local function AddSaleLines(tt)
   -- AH eller handlare? (räknar med risken att det går ut och depositionen du då förlorar)
   local v = ns.Verdict(name, lid)
   if v and v.vendor > 0 then
+    tt:AddLine(" ")
     tt:AddDoubleLine(string.format(L["Förväntat på AH (st), säljs %d av %d"], v.sold, v.n),
       ns.SignedCoins(v.expected), 0.7, 0.7, 0.7, 1, 1, 1)
     if v.vendorBetter then
