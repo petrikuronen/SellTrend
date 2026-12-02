@@ -61,7 +61,7 @@ AH earnings are the sale price minus the AH cut. The **deposit** you paid when p
 - The Characters panel also shows how much **gold** each character has, with a total for the checked ones. Other characters show the amount from when you were last logged in on them.
 
 ### Tooltips
-Items you have sold show your last price, estimated price, sold/expired count and the latest AH likely price in their tooltip.
+Items you have sold show your last price, estimated price, sold/expired count, whether they pay better on the AH or at a vendor, and the latest AH likely price in their tooltip.
 
 ## Commands
 
