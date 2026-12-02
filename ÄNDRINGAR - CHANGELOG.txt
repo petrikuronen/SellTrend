@@ -1,6 +1,16 @@
 SellTrend - ändringar / changelog
 =================================
 
+0.9.16
+-----
+SV:
+- Samma innehåll som 0.9.15. På CurseForge laddades en textfil upp av misstag
+  som 0.9.15, därför får den riktiga uppdateringen ett nytt nummer.
+
+EN:
+- Same content as 0.9.15. A text file was uploaded to CurseForge as 0.9.15 by
+  mistake, so the real update gets a new number.
+
 0.9.15
 -----
 SV:
