@@ -25,7 +25,7 @@ local defaults = {
   expired  = {},   -- [itemName] = { {t=, count=, unit=listpris/st eller nil}, ... }
   posted   = {},   -- [itemName] = { {t=, unit=, count=}, ... } dina senaste upplägg
   ah       = {},   -- [itemName] = { t=, min=, likely=, qty=, auctions= } senaste AH-sökningen
-  settings = { autoWatch = true, lang = "sv", chat = true, minimap = false, minimapAngle = 225, ahScale = 1.2 },
+  settings = { autoWatch = true, lang = "sv", chat = true, minimap = false, minimapAngle = 225, ahScale = 1.2, uiScale = 1.0 },
   chars     = {},  -- ["Namn-Realm"] = { name=, realm=, faction=, seen=, merge = { ["Annan-Realm"] = true } }
                    -- merge = vilka andra karaktärer DEN HÄR karaktären räknar ihop med (egna val per karaktär)
   charStats = {},  -- ["Namn-Realm"] = { resetAt=, ah=, vendor=, day=, dayAh=, dayVendor= }

@@ -6,10 +6,14 @@ SellTrend - ändringar / changelog
 SV:
 - AH-panelen är större (120 % som standard). Storleken ändras med - och + uppe
   till höger i panelen, eller under Inställningar (80-200 %).
+- Huvudfönstret kan göras större under Inställningar -> Storlek (80-150 %).
+  Texterna och allt annat i fönstret växer, även karaktärspanelen.
 
 EN:
 - The AH panel is bigger (120 % by default). Change the size with - and + in
   its top right corner, or under Settings (80-200 %).
+- The main window can be made bigger under Settings -> Size (80-150 %).
+  The text and everything else in the window grows, the Characters panel too.
 
 0.9.16
 -----

@@ -36,7 +36,7 @@ WoW-addon som loggar dina AH-försäljningar och visar:
 | `/selltrend del [föremål]` | Sluta bevaka |
 | `/selltrend auto` | Växla auto-bevakning av sålda föremål |
 | `/selltrend reset` | Nollställ räknaren för sålt |
-| `/selltrend options` | Öppna inställningarna (även knappen *Inställningar* i fönstret och Options → AddOns → SellTrend): språk, logg i chatten, auto-bevakning, minikartknapp |
+| `/selltrend options` | Öppna inställningarna (även knappen *Inställningar* i fönstret och Options → AddOns → SellTrend): språk, logg i chatten, auto-bevakning, minikartknapp, storlek på fönstret och AH-panelen |
 | `/selltrend minimap` | Visa/dölj den runda knappen vid minikartan (av som standard, dra den för att flytta) |
 | `/selltrend claim` | Koppla äldre försäljningar utan karaktär till den inloggade karaktären |
 | Knappen *Karaktärer* | Välj vilka karaktärer (samma realm och faction) som räknas ihop i väskans tooltip |

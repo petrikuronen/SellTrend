@@ -120,6 +120,10 @@ local EN = {
   ["Totalt ibockade"] = "Total checked",
   ["Knapp vid minikartan"] = "Minimap button",
   ["Storlek på AH-panelen"] = "Size of the AH panel",
+  ["Storlek"] = "Size",
+  ["Huvudfönstret"] = "Main window",
+  ["AH-panelen"] = "AH panel",
+  ["Texter och allt annat i SellTrend-fönstret."] = "Text and everything else in the SellTrend window.",
   ["Panelen till höger om auktionshuset. Går också att ändra med - och + i panelen."] =
     "The panel to the right of the auction house. Can also be changed with - and + in the panel.",
   ["Knapp vid minikartan: "] = "Minimap button: ",

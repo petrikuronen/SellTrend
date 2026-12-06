@@ -534,6 +534,7 @@ local function Build()
   f:SetScript("OnDragStart", f.StartMoving)
   f:SetScript("OnDragStop", f.StopMovingOrSizing)
   f:SetClampedToScreen(true)
+  f:SetScale(ns.UIScale())
   f:Hide()
   tinsert(UISpecialFrames, "SellTrendFrame") -- stäng med Esc
 
@@ -813,6 +814,20 @@ function ns.RequestRefresh()
     pending = false
     ns.Refresh()
   end)
+end
+
+-- Storlek på huvudfönstret, 80-150 % (allt i fönstret skalas, även karaktärspanelen)
+ns.UI_SCALE_MIN, ns.UI_SCALE_MAX = 0.8, 1.5
+function ns.UIScale()
+  local s = ns.db and ns.db.settings.uiScale or 1.0
+  return math.max(ns.UI_SCALE_MIN, math.min(ns.UI_SCALE_MAX, s))
+end
+function ns.SetUIScale(s)
+  if not ns.db then return end
+  s = math.floor(s * 10 + 0.5) / 10
+  ns.db.settings.uiScale = math.max(ns.UI_SCALE_MIN, math.min(ns.UI_SCALE_MAX, s))
+  if f then f:SetScale(ns.UIScale()) end
+  if ns.RefreshOptions then ns.RefreshOptions() end
 end
 
 function ns.ToggleUI()
