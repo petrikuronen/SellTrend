@@ -112,8 +112,39 @@ local function EnsurePanel()
   panel.text:SetWidth(250)
   panel.text:SetJustifyH("LEFT")
   panel.text:SetSpacing(2)
+  -- Små knappar uppe till höger för att ändra storleken direkt i panelen
+  local function SizeBtn(label, dx, step)
+    local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    b:SetSize(20, 18)
+    b:SetPoint("TOPRIGHT", dx, -6)
+    b:SetText(label)
+    b:SetScript("OnClick", function() ns.SetAHScale(ns.AHScale() + step) end)
+    b:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:SetText(L["Storlek på AH-panelen"] .. ": " .. math.floor(ns.AHScale() * 100 + 0.5) .. " %")
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  end
+  SizeBtn("+", -6, 0.1)
+  SizeBtn("-", -28, -0.1)
+  panel:SetScale(ns.AHScale())
   panel:Hide()
   return panel
+end
+
+-- Storlek på AH-panelen, 80-200 %
+ns.AH_SCALE_MIN, ns.AH_SCALE_MAX = 0.8, 2.0
+function ns.AHScale()
+  local s = ns.db and ns.db.settings.ahScale or 1.2
+  return math.max(ns.AH_SCALE_MIN, math.min(ns.AH_SCALE_MAX, s))
+end
+function ns.SetAHScale(s)
+  if not ns.db then return end
+  s = math.floor(s * 10 + 0.5) / 10
+  ns.db.settings.ahScale = math.max(ns.AH_SCALE_MIN, math.min(ns.AH_SCALE_MAX, s))
+  if panel then panel:SetScale(ns.AHScale()) end
+  if ns.RefreshOptions then ns.RefreshOptions() end
 end
 
 local function Render()

@@ -119,6 +119,9 @@ local EN = {
   ["Pengar på karaktären"] = "Money on this character",
   ["Totalt ibockade"] = "Total checked",
   ["Knapp vid minikartan"] = "Minimap button",
+  ["Storlek på AH-panelen"] = "Size of the AH panel",
+  ["Panelen till höger om auktionshuset. Går också att ändra med - och + i panelen."] =
+    "The panel to the right of the auction house. Can also be changed with - and + in the panel.",
   ["Knapp vid minikartan: "] = "Minimap button: ",
   ["Klicka för att öppna. Dra för att flytta."] = "Click to open. Drag to move.",
   ["Inställningar"] = "Settings",

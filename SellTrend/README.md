@@ -97,7 +97,8 @@ Sök i auktionshuset och **klicka på föremålet** så att alla auktioner för 
   Det gör att några få billiga auktioner inte drar ned priset. Är färre än 5 st listade används lägsta priset.
 - **Ditt senaste / Din median**: dina egna försäljningar, plus hur mycket det troliga AH-priset skiljer sig från dem.
 
-Dina egna auktioner räknas inte som konkurrens. Finns det flera sidor med resultat
+Dina egna auktioner räknas inte som konkurrens. Panelens storlek ändras med **-** och **+** uppe till höger,
+eller under Inställningar. Finns det flera sidor med resultat
 blir analysen säkrare om du bläddrar igenom dem. Senaste AH-priset sparas och visas i tooltip.
 Bevakade föremål utan egen försäljning värderas med AH-priset (markerat med `*`).
 

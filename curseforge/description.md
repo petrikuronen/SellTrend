@@ -21,7 +21,7 @@ Search the auction house and click an item. A panel next to the AH window shows:
 - How often the item has expired for you, and a warning if your last expired listing was above today's likely price.
 - Whether the item pays better on the AH or at a vendor (see *AH or vendor?* below).
 
-Your own auctions are not counted as competition.
+Your own auctions are not counted as competition. Use **-** and **+** in the panel's corner, or the settings page, to change its size.
 
 ### Bag value
 Hover your **backpack** or the **money** in your bags to see what everything is worth:

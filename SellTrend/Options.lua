@@ -38,6 +38,7 @@ function ns.RefreshOptions()
   for _, rb in ipairs(langs) do rb:SetChecked(ns.Lang() == rb.code) end
   local ver = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)(ADDON, "Version") or "?"
   panel.ver:SetText(L["Version "] .. ver)
+  if panel.scaleVal and ns.AHScale then panel.scaleVal:SetText(math.floor(ns.AHScale() * 100 + 0.5) .. " %") end
 end
 
 local function Build()
@@ -89,9 +90,28 @@ local function Build()
     function() return ns.db.settings.minimap end,
     function(on) ns.SetMinimap(on, true) end)
 
+  -- Storlek på AH-panelen: - värde +
+  local sl = T(panel, "GameFontHighlight", "Storlek på AH-panelen")
+  sl:SetPoint("TOPLEFT", 24, y - 150)
+  local minus = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+  minus:SetSize(24, 20)
+  minus:SetPoint("LEFT", sl, "RIGHT", 12, 0)
+  minus:SetText("-")
+  minus:SetScript("OnClick", function() ns.SetAHScale(ns.AHScale() - 0.1) end)
+  panel.scaleVal = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  panel.scaleVal:SetPoint("LEFT", minus, "RIGHT", 6, 0)
+  panel.scaleVal:SetWidth(50)
+  local plus = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+  plus:SetSize(24, 20)
+  plus:SetPoint("LEFT", panel.scaleVal, "RIGHT", 6, 0)
+  plus:SetText("+")
+  plus:SetScript("OnClick", function() ns.SetAHScale(ns.AHScale() + 0.1) end)
+  local stip = T(panel, "GameFontDisableSmall", "Panelen till höger om auktionshuset. Går också att ändra med - och + i panelen.")
+  stip:SetPoint("TOPLEFT", sl, "BOTTOMLEFT", 0, -5)
+
   local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
   open:SetSize(160, 22)
-  open:SetPoint("TOPLEFT", 20, y - 150)
+  open:SetPoint("TOPLEFT", 20, y - 206)
   open.lkey = "Öppna SellTrend"
   texts[#texts + 1] = open
   open:SetScript("OnClick", function()
