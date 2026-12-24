@@ -1,6 +1,22 @@
 SellTrend - ändringar / changelog
 =================================
 
+0.9.18
+-----
+SV:
+- Rättat: AH-panelen visade för lågt pris för föremål som inte går att stapla
+  (vapen, rustningar, stavar m.m.) när flera likadana var listade. Priset
+  delades med antalet fast det redan var per styck.
+- Fel priser som redan är sparade rättas när du söker på föremålet i AH igen.
+- AH-panelen har tät bakgrund, så att fönster bakom inte syns igenom.
+
+EN:
+- Fixed: the AH panel showed too low a price for items that do not stack
+  (weapons, armor, rods etc.) when several identical ones were listed. The
+  price was divided by the quantity although it was already per item.
+- Wrong prices already saved are corrected when you search for the item again.
+- The AH panel has a solid background, so windows behind it no longer show through.
+
 0.9.17
 -----
 SV:

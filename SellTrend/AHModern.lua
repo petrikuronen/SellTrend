@@ -63,8 +63,9 @@ local function Gather()
         if r.containsOwnerItem then
           ownQty = ownQty + r.quantity
         elseif r.buyoutAmount and r.buyoutAmount > 0 then
-          list[#list + 1] = { qty = r.quantity, unit = r.buyoutAmount / r.quantity }
-          qty, auctions = qty + r.quantity, auctions + 1
+          -- En rad är flera likadana auktioner med ett föremål var, och buyoutAmount är redan per styck
+          list[#list + 1] = { qty = r.quantity, unit = r.buyoutAmount }
+          qty, auctions = qty + r.quantity, auctions + r.quantity
         end
       end
     end
@@ -102,11 +103,11 @@ local function EnsurePanel()
   panel:SetWidth(270)
   panel:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, -56)
   panel:SetBackdrop({
-    bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+    bgFile = "Interface\\Buttons\\WHITE8X8",   -- helt tät, så att fönster bakom inte syns igenom
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 },
   })
-  panel:SetBackdropColor(0, 0, 0, 0.85)
+  panel:SetBackdropColor(0.04, 0.04, 0.05, 1)
   panel.text = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   panel.text:SetPoint("TOPLEFT", 10, -10)
   panel.text:SetWidth(250)
